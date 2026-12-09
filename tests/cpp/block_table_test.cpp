@@ -37,5 +37,5 @@ TEST(BlockTableTest, TracksReferencesUseAndMaterialization) {
   EXPECT_FALSE(table.contains({2, 6}));
 }
 
-}  // namespace
-}  // namespace forkcache
+}
+}

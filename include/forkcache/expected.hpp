@@ -26,4 +26,4 @@ class Expected {
   std::variant<T, Error> data_;
 };
 
-}  // namespace forkcache
+}

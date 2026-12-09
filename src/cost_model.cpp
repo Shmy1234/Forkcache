@@ -39,7 +39,7 @@ std::int32_t as_int(double value) { return static_cast<std::int32_t>(value); }
 
 std::int64_t mib_to_bytes(double mib) { return static_cast<std::int64_t>(mib) * kBytesPerMib; }
 
-}  // namespace
+}
 
 Expected<CostConfig> parse_cost_config(std::string_view text) {
   auto parsed = parse_key_values(text);
@@ -108,4 +108,4 @@ TimeUs CostModel::swap_us(std::int64_t bytes) const {
   return std::llround(static_cast<double>(bytes) / bytes_per_us);
 }
 
-}  // namespace forkcache
+}

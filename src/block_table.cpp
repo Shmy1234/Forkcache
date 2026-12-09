@@ -38,4 +38,4 @@ bool BlockTable::consistent() const {
   return recount == counts_ && counts_[0] + counts_[1] + counts_[2] == total();
 }
 
-}  // namespace forkcache
+}

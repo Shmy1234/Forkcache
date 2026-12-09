@@ -38,4 +38,4 @@ class BlockTable {
   std::array<std::int64_t, 3> counts_{};
 };
 
-}  // namespace forkcache
+}

@@ -42,4 +42,4 @@ class CostModel {
   CostConfig config_;
 };
 
-}  // namespace forkcache
+}

@@ -39,5 +39,5 @@ TEST(TraceParseTest, RejectsMalformedTraces) {
                    .has_value());
 }
 
-}  // namespace
-}  // namespace forkcache
+}
+}

@@ -33,4 +33,4 @@ struct Trace {
 
 Expected<Trace> parse_trace(std::string_view text);
 
-}  // namespace forkcache
+}

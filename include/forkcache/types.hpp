@@ -24,4 +24,4 @@ enum class BranchState { kPending, kRunning, kPaused, kDone };
 
 enum class EvictAction { kSwap, kDrop };
 
-}  // namespace forkcache
+}

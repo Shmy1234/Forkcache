@@ -71,7 +71,7 @@ std::optional<Error> validate(const Trace& trace) {
   return std::nullopt;
 }
 
-}  // namespace
+}
 
 Expected<Trace> parse_trace(std::string_view text) {
   std::istringstream stream{std::string(text)};
@@ -122,4 +122,4 @@ Expected<Trace> parse_trace(std::string_view text) {
   return trace;
 }
 
-}  // namespace forkcache
+}

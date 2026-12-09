@@ -46,5 +46,5 @@ TEST(CostModelTest, TimesScaleLinearlyAndSwapIsCheaperThanRecompute) {
   EXPECT_LT(model.swap_us(2 * model.block_bytes()), model.prefill_us(block_tokens));
 }
 
-}  // namespace
-}  // namespace forkcache
+}
+}
