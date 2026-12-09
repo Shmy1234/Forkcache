@@ -21,6 +21,7 @@ endfunction()
 add_library(forkcache_core STATIC
   src/block_table.cpp
   src/cost_model.cpp
+  src/policy.cpp
   src/trace.cpp)
 target_include_directories(forkcache_core PUBLIC include)
 forkcache_warnings(forkcache_core)
@@ -38,6 +39,7 @@ if(FORKCACHE_BUILD_TESTS)
   add_executable(forkcache_tests
     tests/cpp/block_table_test.cpp
     tests/cpp/cost_model_test.cpp
+    tests/cpp/policy_test.cpp
     tests/cpp/trace_test.cpp)
   target_link_libraries(forkcache_tests PRIVATE forkcache_core GTest::gtest_main)
   forkcache_warnings(forkcache_tests)
