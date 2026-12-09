@@ -30,6 +30,7 @@ max-complexity = 10
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR2004"]
 "acceptance/**" = ["S101", "PLR2004"]
+"src/forkcache/simulator_process.py" = ["S603"]
 
 [tool.mypy]
 strict = true
