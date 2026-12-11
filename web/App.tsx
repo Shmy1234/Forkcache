@@ -1,7 +1,8 @@
 import { ExperimentControls, Methodology, StatCards } from "./Panels";
 import { useEffect, useRef, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
-import { MemoryChart, Timeline } from "./Charts";
+import { MemoryChart } from "./Charts";
+import { Timeline } from "./Timeline";
 import { Comparison } from "./Comparison";
 import {
   downloadDataset,
@@ -63,7 +64,6 @@ function Workspace({ dataset }: { dataset: Dataset }) {
   if (!scenario || !trace || !run)
     return (
       <div className="state-panel">
-        <span className="state-icon">∅</span>
         <h1>No experiment runs yet.</h1>
         <p>
           Generate simulator outputs with <code>npm run demo:data</code>, then
@@ -74,6 +74,20 @@ function Workspace({ dataset }: { dataset: Dataset }) {
     );
   return (
     <>
+      <section className="workspace-heading" aria-labelledby="workspace-title">
+        <div>
+          <span className="eyebrow">KV-cache replay lab</span>
+          <h1 id="workspace-title">Keep what runs next.</h1>
+          <p>
+            Explore how tool waits change which KV-cache blocks are worth
+            keeping.
+          </p>
+        </div>
+        <div className="evidence-label">
+          <span>Modeled</span>
+          <span>Recorded CPU simulation</span>
+        </div>
+      </section>
       <ExperimentControls
         scenario={scenario}
         scenarios={dataset.scenarios}
@@ -83,19 +97,6 @@ function Workspace({ dataset }: { dataset: Dataset }) {
         onPolicy={setPolicy}
         onSeed={setSeed}
       />
-      <div className="workspace-heading">
-        <div>
-          <span className="eyebrow">
-            BRANCH-AWARE INFERENCE / EXPERIMENT LAB
-          </span>
-          <h1>Keep what runs next.</h1>
-          <p>
-            Explore how tool waits change which KV-cache blocks are worth
-            keeping.
-          </p>
-        </div>
-        <span className="evidence-pill">MODELED / CPU SIMULATION</span>
-      </div>
       <div className="run-heading">
         <h2>
           {policyNames[actualPolicy]}
@@ -117,10 +118,13 @@ function Workspace({ dataset }: { dataset: Dataset }) {
         </div>
         <Tabs.Content value="explore">
           <div className="trace-panels">
-            <div>
+            <div className="memory-bay">
               <MemoryChart run={run} cursor={cursor} onCursor={setCursor} />
               <div className="scrubber">
                 <label htmlFor="time-cursor">Inspect modeled time</label>
+                <output htmlFor="time-cursor" aria-live="off">
+                  {numeric((cursor * run.makespan_us) / 1e6, 2)} s
+                </output>
                 <input
                   id="time-cursor"
                   type="range"
@@ -146,9 +150,6 @@ function Workspace({ dataset }: { dataset: Dataset }) {
                   Use arrow keys for one percent, Page Up or Down for ten
                   percent, and Home or End to jump to the start or end.
                 </span>
-                <output htmlFor="time-cursor">
-                  {numeric((cursor * run.makespan_us) / 1e6, 2)} s
-                </output>
               </div>
             </div>
             <Timeline
@@ -170,7 +171,7 @@ function Workspace({ dataset }: { dataset: Dataset }) {
       </Tabs.Root>
       <footer>
         <span>
-          FORKCACHE{" "}
+          Forkcache{" "}
           <span className="muted">/ reproducible systems research</span>
         </span>
         <span>All costs modeled. No GPU performance claim.</span>
@@ -186,9 +187,13 @@ export function App() {
   const [source, setSource] = useState("");
   const [importing, setImporting] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [theme, setTheme] = useState(
-    query.get("theme") === "light" ? "light" : "dark",
-  );
+  const [theme, setTheme] = useState(() => {
+    const preference = query.get("theme");
+    if (preference !== null) return preference === "light" ? "light" : "dark";
+    return window.matchMedia("(prefers-color-scheme: light)").matches
+      ? "light"
+      : "dark";
+  });
   const fileInput = useRef<HTMLInputElement>(null);
   const importButton = useRef<HTMLButtonElement>(null);
   const bundledRequest = useRef<AbortController>(null);
@@ -220,6 +225,12 @@ export function App() {
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute(
+        "content",
+        getComputedStyle(document.documentElement).backgroundColor,
+      );
     const url = new URL(window.location.href);
     url.searchParams.set("theme", theme);
     window.history.replaceState(null, "", url);
@@ -258,18 +269,19 @@ export function App() {
       <header className="app-header">
         <a className="brand" href={import.meta.env.BASE_URL}>
           <span className="brand-mark" aria-hidden="true">
-            ⋔
+            <i />
+            <i />
+            <i />
           </span>
-          forkcache
+          Forkcache
         </a>
         <nav aria-label="Result actions">
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
           >
-            {theme === "dark" ? "☼" : "☾"}
+            <span aria-hidden="true">{theme === "dark" ? "☼" : "☾"}</span>
             <span className="desktop-only">
-              {" "}
               {theme === "dark" ? "Light" : "Dark"}
             </span>
           </button>
@@ -303,7 +315,7 @@ export function App() {
           />
         </nav>
       </header>
-      <main id="main" aria-busy={loading || importing}>
+      <main id="main" tabIndex={-1} aria-busy={loading || importing}>
         {importError && (
           <div className="error-banner" role="alert">
             <strong>Could not import results.</strong>
@@ -334,8 +346,7 @@ export function App() {
             role="status"
             aria-label="Loading results"
           >
-            <div className="loading-line" />
-            <span className="eyebrow">LOADING EXPERIMENT</span>
+            <div className="loading-line" aria-hidden="true" />
             <h1>Reading simulator outputs…</h1>
             <p>
               Loading seeded traces, memory samples, and paired comparisons.

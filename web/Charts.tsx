@@ -1,36 +1,42 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { numeric } from "./data";
-import type { MemoryPoint, Run, Trace } from "./types";
+import type { MemoryPoint, Run } from "./types";
 
-const width = 900;
-const height = 180;
-const phaseNames: Record<string, string> = {
-  decode: "Decode",
-  pause: "Tool wait",
-  queued: "Queued",
-  prefill: "Prefill",
-  restore: "Restore",
-};
-
-function memoryScale(run: Run) {
-  return run.memory.reduce(
-    (maximum, point) => Math.max(maximum, point.swapped_blocks),
-    Math.max(run.budget_blocks, 1),
-  );
-}
+const width = 800;
+const height = 160;
+const timeTicks = [0, 0.25, 0.5, 0.75, 1];
+const memoryTicks = [1, 0.75, 0.5, 0.25, 0];
 
 function stepPath(
   points: MemoryPoint[],
-  run: Run,
   key: "resident_blocks" | "swapped_blocks",
+  duration: number,
+  scale: number,
 ) {
-  const x = (time: number) => 48 + (time / Math.max(run.makespan_us, 1)) * 826;
-  const scale = memoryScale(run);
-  const y = (blocks: number) => 146 - (blocks / scale) * 120;
   const steps = points
-    .map((point) => `H${x(point.time_us)}V${y(point[key])}`)
+    .map(({ time_us, [key]: blocks }) => {
+      const x = (time_us / duration) * width;
+      const y = height - (blocks / scale) * height;
+      return `H${x}V${y}`;
+    })
     .join(" ");
-  return `M48,146 ${steps} H874`;
+  return `M0,${height} ${steps} H${width}`;
+}
+
+function sampleAt(points: MemoryPoint[], time: number) {
+  let low = 0;
+  let high = points.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (points[middle].time_us <= time) low = middle + 1;
+    else high = middle;
+  }
+  return points[low - 1];
+}
+
+function pointerFraction(target: SVGRectElement, clientX: number) {
+  const bounds = target.getBoundingClientRect();
+  return Math.min(1, Math.max(0, (clientX - bounds.left) / bounds.width));
 }
 
 export function MemoryChart({
@@ -44,270 +50,171 @@ export function MemoryChart({
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const inspected = hover ?? cursor;
-  const points = [...run.memory].sort((a, b) => a.time_us - b.time_us);
-  const budgetMiB = (run.budget_blocks * run.block_bytes) / 1024 ** 2;
-  const scaleMiB = (memoryScale(run) * run.block_bytes) / 1024 ** 2;
-  const plotY = (blocks: number) => 146 - (blocks / memoryScale(run)) * 120;
-  const budgetY = plotY(run.budget_blocks);
-  const point = [...points]
-    .reverse()
-    .find((sample) => sample.time_us <= inspected * run.makespan_us);
-  const cursorX = 48 + inspected * 826;
+  const duration = Math.max(run.makespan_us, 1);
+  const { points, scale, resident, swapped } = useMemo(() => {
+    const points = [...run.memory].sort((a, b) => a.time_us - b.time_us);
+    const scale = points.reduce(
+      (maximum, point) =>
+        Math.max(maximum, point.resident_blocks, point.swapped_blocks),
+      Math.max(run.budget_blocks, 1),
+    );
+    return {
+      points,
+      scale,
+      resident: stepPath(points, "resident_blocks", duration, scale),
+      swapped: stepPath(points, "swapped_blocks", duration, scale),
+    };
+  }, [run, duration]);
+  const time = inspected * run.makespan_us;
+  const point = sampleAt(points, time);
+  const cursorX = inspected * width;
+  const plotY = (blocks: number) => height - (blocks / scale) * height;
   const mib = (blocks: number) =>
     numeric((blocks * run.block_bytes) / 1024 ** 2, 0);
+
   return (
-    <section className="panel memory-panel" aria-labelledby="memory-heading">
+    <section className="memory-panel" aria-labelledby="memory-heading">
       <div className="panel-heading">
-        <div>
-          <span className="eyebrow">RESIDENCY</span>
-          <h2 id="memory-heading">Memory over time</h2>
-        </div>
-        <span className="tag">MODELED MiB</span>
+        <h2 id="memory-heading">Memory over time</h2>
+        <span className="tag">Modeled MiB</span>
       </div>
-      {points.length > 0 && (
-        <dl
-          className="chart-summary"
-          aria-label="Modeled memory at inspected time"
-        >
-          <div>
-            <dt>{hover === null ? "Time cursor" : "Preview time"}</dt>
-            <dd>{numeric((inspected * run.makespan_us) / 1e6, 2)} s</dd>
-          </div>
-          <div>
-            <dt>Device resident</dt>
-            <dd>{mib(point?.resident_blocks ?? 0)} MiB</dd>
-          </div>
-          <div>
-            <dt>Host swapped</dt>
-            <dd>{mib(point?.swapped_blocks ?? 0)} MiB</dd>
-          </div>
-          <div>
-            <dt>Device budget</dt>
-            <dd>{mib(run.budget_blocks)} MiB</dd>
-          </div>
-        </dl>
-      )}
       {points.length ? (
-        <div
-          className="chart-scroll"
-          role="region"
-          aria-label="Modeled memory chart"
-          tabIndex={0}
-        >
-          <svg
-            className="memory-chart"
-            viewBox={`0 0 ${width} ${height}`}
-            role="img"
-            aria-label={`Modeled resident and swapped memory over ${numeric(run.makespan_us / 1e6)} seconds. KV budget ${budgetMiB} MiB.`}
+        <>
+          <dl
+            className="chart-summary"
+            aria-label="Modeled memory at inspected time"
           >
-            {[0, 0.5, 1].map((part) => (
-              <g key={part}>
+            <div className="time-reading">
+              <dt>{hover === null ? "Time cursor" : "Preview time"}</dt>
+              <dd>{numeric(time / 1e6, 2)} s</dd>
+            </div>
+            <div className="resident-reading">
+              <dt>
+                <i className="swatch resident" aria-hidden="true" />
+                Device resident
+              </dt>
+              <dd>{mib(point?.resident_blocks ?? 0)} MiB</dd>
+            </div>
+            <div className="swapped-reading">
+              <dt>
+                <i className="swatch swapped" aria-hidden="true" />
+                Host swapped
+              </dt>
+              <dd>{mib(point?.swapped_blocks ?? 0)} MiB</dd>
+            </div>
+            <div className="budget-reading">
+              <dt>
+                <i className="swatch budget" aria-hidden="true" />
+                Device budget
+              </dt>
+              <dd>{mib(run.budget_blocks)} MiB</dd>
+            </div>
+          </dl>
+          <div className="chart-frame">
+            <div className="memory-axis" aria-hidden="true">
+              {memoryTicks.map((tick) => (
+                <span key={tick}>{mib(tick * scale)}</span>
+              ))}
+            </div>
+            <svg
+              className="memory-chart"
+              viewBox={`0 0 ${width} ${height}`}
+              preserveAspectRatio="none"
+              role="img"
+              aria-label={`Modeled resident and swapped memory over ${numeric(run.makespan_us / 1e6)} seconds. KV budget ${mib(run.budget_blocks)} MiB. Use the time slider to read values.`}
+            >
+              {timeTicks.map((tick) => (
                 <line
-                  x1="48"
-                  x2="874"
-                  y1={146 - part * 120}
-                  y2={146 - part * 120}
+                  key={tick}
+                  x1={width * tick}
+                  x2={width * tick}
+                  y1="0"
+                  y2={height}
                   className="grid-line"
                 />
-                <text x="38" y={150 - part * 120} textAnchor="end">
-                  {numeric(part * scaleMiB, 0)}
-                </text>
-              </g>
-            ))}
-            <line
-              x1="48"
-              x2="874"
-              y1={budgetY}
-              y2={budgetY}
-              className="budget-line"
-            />
-            <path
-              d={`${stepPath(points, run, "resident_blocks")} L874,146 L48,146 Z`}
-              className="resident-fill"
-            />
-            <path
-              d={stepPath(points, run, "resident_blocks")}
-              className="resident-line"
-            />
-            <path
-              d={stepPath(points, run, "swapped_blocks")}
-              className="swap-line"
-            />
-            <line
-              x1={cursorX}
-              x2={cursorX}
-              y1="18"
-              y2="146"
-              className="cursor-line"
-            />
-            <circle
-              cx={cursorX}
-              cy={plotY(point?.resident_blocks ?? 0)}
-              r="3"
-              className="resident-point"
-            />
-            <circle
-              cx={cursorX}
-              cy={plotY(point?.swapped_blocks ?? 0)}
-              r="3"
-              className="swap-point"
-            />
-            <rect
-              className="plot-target"
-              x="48"
-              y="18"
-              width="826"
-              height="128"
-              onPointerMove={(event) => {
-                if (event.pointerType === "mouse") {
-                  const bounds = event.currentTarget.getBoundingClientRect();
-                  setHover(
-                    Math.min(
-                      1,
-                      Math.max(0, (event.clientX - bounds.left) / bounds.width),
-                    ),
-                  );
-                }
-              }}
-              onPointerLeave={() => setHover(null)}
-              onClick={(event) => {
-                const bounds = event.currentTarget.getBoundingClientRect();
-                const fraction = Math.min(
-                  1,
-                  Math.max(0, (event.clientX - bounds.left) / bounds.width),
-                );
-                onCursor(Math.round(fraction * 1000) / 1000);
-                setHover(null);
-              }}
-            />
-            {[0, 0.25, 0.5, 0.75, 1].map((part) => (
-              <text key={part} x={48 + part * 826} y="170" textAnchor="middle">
-                {numeric((part * run.makespan_us) / 1e6, 0)} s
-              </text>
-            ))}
-          </svg>
-        </div>
-      ) : (
-        <p className="muted">No memory samples in this run.</p>
-      )}
-      <div className="legend">
-        <span>
-          <i className="swatch resident" />
-          Device resident
-        </span>
-        <span>
-          <i className="swatch swapped" />
-          Host swapped
-        </span>
-        <span>
-          <i className="swatch budget" />
-          KV budget
-        </span>
-        <span className="legend-end">Elapsed modeled time (s)</span>
-      </div>
-      <p className="chart-scroll-hint">
-        Scroll the chart horizontally to inspect the full time range.
-      </p>
-    </section>
-  );
-}
-
-export function Timeline({
-  run,
-  trace,
-  cursor,
-}: {
-  run: Run;
-  trace: Trace;
-  cursor: number;
-}) {
-  const [filter, setFilter] = useState("");
-  const [selected, setSelected] = useState<number | null>(null);
-  const branches = trace.branches.filter((branch) =>
-    String(branch.branch_id).includes(filter.trim()),
-  );
-  const chosen = trace.branches.find((branch) => branch.branch_id === selected);
-  return (
-    <section
-      className="panel timeline-panel"
-      aria-labelledby="timeline-heading"
-    >
-      <div className="panel-heading">
-        <div>
-          <span className="eyebrow">EXECUTION TRACE</span>
-          <h2 id="timeline-heading">Branch lifecycle</h2>
-        </div>
-        <label className="search-label">
-          Find branch
-          <input
-            aria-label="Find branch"
-            type="search"
-            placeholder="ID"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-          />
-        </label>
-      </div>
-      <div className="legend phase-legend">
-        {Object.entries(phaseNames).map(([state, name]) => (
-          <span key={state}>
-            <i className={`swatch ${state}`} />
-            {name}
-          </span>
-        ))}
-      </div>
-      <div className="timeline-axis">
-        <span>Branch ID</span>
-        <span>0 s</span>
-        <span>{numeric(run.makespan_us / 1e6)} s modeled</span>
-      </div>
-      <div className="timeline-scroll">
-        {branches.map((branch) => (
-          <button
-            type="button"
-            className={`branch-row ${selected === branch.branch_id ? "selected" : ""}`}
-            key={branch.branch_id}
-            onClick={() => setSelected(branch.branch_id)}
-            aria-label={`Inspect branch ${branch.branch_id}`}
-            aria-pressed={selected === branch.branch_id}
-          >
-            <span className="branch-name">{branch.branch_id}</span>
-            <span className="branch-track">
-              <i
-                className="timeline-cursor"
-                style={{ left: `${cursor * 100}%` }}
+              ))}
+              {memoryTicks.map((tick) => (
+                <line
+                  key={tick}
+                  x1="0"
+                  x2={width}
+                  y1={height * tick}
+                  y2={height * tick}
+                  className="grid-line"
+                />
+              ))}
+              <path
+                d={`${resident} L${width},${height} L0,${height} Z`}
+                className="resident-fill"
               />
-              {run.phases
-                .filter(
-                  (phase) =>
-                    phase.branch === branch.branch_id &&
-                    phase.end_us > phase.start_us,
-                )
-                .map((phase, index) => (
-                  <span
-                    key={index}
-                    className={`phase ${phase.state}`}
-                    style={{
-                      left: `${(phase.start_us / run.makespan_us) * 100}%`,
-                      width: `${((phase.end_us - phase.start_us) / run.makespan_us) * 100}%`,
-                    }}
-                    title={`${phaseNames[phase.state]}: ${numeric(phase.start_us / 1e6, 2)}-${numeric(phase.end_us / 1e6, 2)} s`}
-                  />
-                ))}
-            </span>
-          </button>
-        ))}
-        {!branches.length && (
-          <p className="empty-inline">No branches match this ID.</p>
-        )}
-      </div>
-      <p className="panel-note">
-        {chosen
-          ? `Branch ${chosen.branch_id} / ${chosen.parent_id < 0 ? "root" : `parent ${chosen.parent_id}`} / ${numeric(chosen.prompt_tokens, 0)} prompt tokens. `
-          : `${trace.branches.length} simulated branches. Select a row to inspect its origin. `}
-        Restore includes recomputation and swap-in; queued time is compute
-        contention.
-      </p>
+              <path d={resident} className="resident-line" />
+              <path d={swapped} className="swap-line" />
+              <line
+                x1="0"
+                x2={width}
+                y1={plotY(run.budget_blocks)}
+                y2={plotY(run.budget_blocks)}
+                className="budget-line"
+              />
+              <line
+                x1={cursorX}
+                x2={cursorX}
+                y1="0"
+                y2={height}
+                className="cursor-line"
+              />
+              <path
+                d={`M${cursorX},${plotY(point?.resident_blocks ?? 0)}h0.01`}
+                className="resident-point"
+              />
+              <path
+                d={`M${cursorX},${plotY(point?.swapped_blocks ?? 0)}h0.01`}
+                className="swap-point"
+              />
+              <rect
+                className="plot-target"
+                x="0"
+                y="0"
+                width={width}
+                height={height}
+                onPointerMove={(event) => {
+                  if (event.pointerType === "mouse")
+                    setHover(
+                      pointerFraction(event.currentTarget, event.clientX),
+                    );
+                }}
+                onPointerLeave={() => setHover(null)}
+                onClick={(event) => {
+                  const fraction = pointerFraction(
+                    event.currentTarget,
+                    event.clientX,
+                  );
+                  onCursor(Math.round(fraction * 1000) / 1000);
+                  setHover(null);
+                }}
+              />
+            </svg>
+            <div className="time-axis" aria-hidden="true">
+              {timeTicks.map((tick) => (
+                <span key={tick}>
+                  {numeric(
+                    (tick * run.makespan_us) / 1e6,
+                    run.makespan_us < 10e6 ? 1 : 0,
+                  )}{" "}
+                  s
+                </span>
+              ))}
+            </div>
+          </div>
+          <p className="sample-note">
+            {point
+              ? `Sample at ${numeric(point.time_us / 1e6, 2)} s · ${numeric(point.dropped_blocks, 0)} dropped KV blocks`
+              : "The time cursor is before the first memory sample."}
+          </p>
+        </>
+      ) : (
+        <p className="empty-inline">No memory samples in this run.</p>
+      )}
     </section>
   );
 }
