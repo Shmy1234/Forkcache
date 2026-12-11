@@ -101,6 +101,9 @@ td small {
   grid-template-columns: 1fr 1fr;
   gap: 56px;
 }
+.method-grid > div {
+  min-width: 0;
+}
 .method-grid p {
   color: var(--muted);
   font-size: 13px;
