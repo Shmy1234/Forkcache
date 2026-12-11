@@ -58,7 +58,7 @@ try {
     root: resolve("."),
   });
   await server.listen();
-  server.printUrls();
+  console.log(`Forkcache lab ready at ${server.resolvedUrls.local[0]}`);
 } catch (problem) {
   console.error(`Demo stopped: ${problem.message}`);
   process.exitCode = 1;
