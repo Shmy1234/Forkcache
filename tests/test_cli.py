@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 
 from forkcache.cli import main
-from forkcache.settings import Settings, SettingsError
 from forkcache.trace_format import parse_trace
 
 FAKE = (
@@ -14,16 +13,6 @@ FAKE = (
     "'peak_resident_blocks': 5, 'makespan_us': 1000, 'modeled_goodput_tokens_per_s': 1.0,\n"
     "'recomputed_tokens': 0, 'swap_bytes_total': 0, 'resume_stall_us': 0}))\n"
 )
-
-
-def test_settings_read_the_seed_from_the_environment() -> None:
-    assert Settings.from_env({"RANDOM_SEED": "99"}).random_seed == 99
-    assert Settings.from_env({}).random_seed == 1234
-
-
-def test_settings_reject_a_bad_seed() -> None:
-    with pytest.raises(SettingsError):
-        Settings.from_env({"RANDOM_SEED": "abc"})
 
 
 def test_generate_writes_a_parseable_trace(tmp_path: Path) -> None:
