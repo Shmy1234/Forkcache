@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { parseDataset } from "./data-contract.mjs";
+import { resultTable } from "./results-table.mjs";
 import { findPython, findSimulator, run } from "./process.mjs";
 
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
@@ -134,26 +135,6 @@ function scenario([id, name, description, config]) {
   };
 }
 
-function resultTable(scenarios) {
-  const number = (value) => value.toFixed(2);
-  const rows = scenarios.flatMap((item) =>
-    policies.map((policy) => {
-      const metrics = item.report.policies[policy];
-      const goodput = metrics.modeled_goodput_tokens_per_s;
-      return `| ${item.name} | ${policy} | ${number(goodput.mean)} +/- ${number(goodput.ci95_half_width)} | ${number(metrics.recomputed_tokens.mean)} | ${number(metrics.swap_bytes_total.mean / 1024 ** 2)} |`;
-    }),
-  );
-  return [
-    `All results **modeled**, not measured on hardware. ${count} paired seeds (1234-${1233 + count}), synthetic branching workloads. Goodput is mean +/- t-based 95% confidence interval half-width.`,
-    "",
-    "| Setup | Policy | Modeled goodput (tokens/s) | Modeled recompute (tokens) | Modeled swap (MiB) |",
-    "|---|---|---:|---:|---:|",
-    ...rows,
-    "",
-    "Reproduce with `npm run demo:data`. Cost inputs are in `configs/`; raw per-seed runs and paired differences are in `public/demo/*-report.json`.",
-  ].join("\n");
-}
-
 const scenarios = definitions.map(scenario);
 const dataset = parseDataset({
   schema_version: 1,
@@ -161,7 +142,7 @@ const dataset = parseDataset({
   scenarios,
 });
 writeFileSync(output, `${JSON.stringify(dataset)}\n`);
-const table = resultTable(scenarios);
+const table = resultTable(scenarios, policies);
 writeFileSync(
   "docs/results.md",
   `# Reproducible modeled results\n\n${table}\n`,

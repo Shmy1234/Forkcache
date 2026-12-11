@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parseDataset } from "./data-contract.mjs";
+import { resultTable } from "./results-table.mjs";
 
 function fixture() {
   const metrics = {
@@ -157,4 +159,64 @@ test("accepts signed paired differences and rejects non-finite paired intervals"
   scenario.report.paired_vs_lifecycle.lru.makespan_us.ci95_half_width =
     Infinity;
   assert.throws(() => parseDataset(input), /Invalid/);
+});
+
+const bundled = () =>
+  parseDataset(JSON.parse(readFileSync("public/demo/dataset.json", "utf8")));
+const policies = ["lru", "prefix", "heuristic", "lifecycle"];
+
+test("bundles every budget, seed, and policy with its source report and config", () => {
+  const { scenarios } = bundled();
+  assert.deepEqual(
+    scenarios.map(({ id }) => id),
+    ["pressure", "balanced", "roomy"],
+  );
+  for (const scenario of scenarios) {
+    const report = JSON.parse(
+      readFileSync(`public/demo/${scenario.id}-report.json`, "utf8"),
+    );
+    const config = readFileSync(scenario.config, "utf8").replaceAll(
+      "\r\n",
+      "\n",
+    );
+    assert.deepEqual(scenario.report, report);
+    assert.equal(scenario.config_text.replaceAll("\r\n", "\n"), config);
+    const budgetMiB = Number(config.match(/^kv_budget_mib=(\d+)$/m)[1]);
+    assert.deepEqual(Object.keys(report.policies), policies);
+    assert.deepEqual(
+      report.runs.map(({ seed, policy }) => [seed, policy]),
+      report.seeds.flatMap((seed) => policies.map((policy) => [seed, policy])),
+    );
+    assert.deepEqual(
+      scenario.traces.map(({ seed }) => seed),
+      report.seeds.slice(0, 2),
+    );
+    for (const trace of scenario.traces) {
+      assert.deepEqual(Object.keys(trace.results), policies);
+      for (const policy of policies) {
+        const run = trace.results[policy];
+        assert.equal(
+          (run.block_bytes * run.budget_blocks) / 1024 ** 2,
+          budgetMiB,
+        );
+        const modeled = report.runs.find(
+          (row) => row.seed === trace.seed && row.policy === policy,
+        );
+        for (const [metric, value] of Object.entries(modeled.metrics)) {
+          assert.equal(run[metric], value);
+        }
+      }
+    }
+  }
+});
+
+test("published modeled tables exactly match the bundled reports", () => {
+  const table = resultTable(bundled().scenarios, policies);
+  const docs = readFileSync("docs/results.md", "utf8").replaceAll("\r\n", "\n");
+  const readme = readFileSync("README.md", "utf8").replaceAll("\r\n", "\n");
+  assert.equal(docs.trim(), `# Reproducible modeled results\n\n${table}`);
+  assert.equal(
+    readme.split("## Modeled results\n")[1].split("\n## ")[0].trim(),
+    table,
+  );
 });
