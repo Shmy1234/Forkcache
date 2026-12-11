@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-10T19:08:21Z","repository":"Forkcache","branch":"agent/v01-base","status":"prepared_uncommitted","verify_fast":"PASS","verify_full":"FAIL_protected_change_review","tests":{"python":45,"ctest":28,"schema":4,"browser":7},"blocked":["git_directory_read_only","factory_outside_writable_workspace"],"pushed":false,"handoff":"handoff/README.md"}
