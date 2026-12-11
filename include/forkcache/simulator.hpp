@@ -56,7 +56,7 @@ class Simulator {
   std::vector<Candidate> build_candidates(const BranchRuntime& branch, TimeUs now) const;
   void evict(BlockKey key, EvictAction action, TimeUs now);
   void finish_job(TimeUs now);
-  void note_peak();
+  void note_memory(TimeUs now);
   std::int64_t blocks_for(std::int64_t tokens) const;
 
   const CostModel& cost_;

@@ -162,5 +162,34 @@ TEST(MetricsTest, GoodputIsModeledAndJsonCarriesTheLabel) {
   EXPECT_EQ(RunMetrics{}.modeled_goodput_tokens_per_s(), 0.0);
 }
 
+TEST(TimelineTest, RecordsExecutedPhasesAndMemoryWithinTheBudget) {
+  const Outcome outcome = run(tiny_config(10, 0), parse(kTwoBranches), "lru");
+  std::int64_t decode_us = 0;
+  bool saw_pause = false;
+  bool saw_recompute = false;
+  for (const auto& phase : outcome.metrics.phases) {
+    EXPECT_GE(phase.end_us, phase.start_us);
+    EXPECT_GE(phase.branch, 0);
+    EXPECT_LT(phase.branch, 2);
+    if (phase.state == "decode") {
+      decode_us += phase.end_us - phase.start_us;
+    }
+    saw_pause = saw_pause || phase.state == "pause";
+    saw_recompute = saw_recompute || phase.state == "restore";
+  }
+  EXPECT_EQ(decode_us, CostModel(tiny_config(10, 0)).decode_us(64));
+  EXPECT_TRUE(saw_pause);
+  EXPECT_TRUE(saw_recompute);
+  ASSERT_FALSE(outcome.metrics.memory.empty());
+  for (const auto& point : outcome.metrics.memory) {
+    EXPECT_LE(point.resident_blocks, 10);
+    EXPECT_GE(point.resident_blocks, 0);
+    EXPECT_GE(point.swapped_blocks, 0);
+  }
+  const std::string json = to_json("lru", outcome.metrics);
+  EXPECT_NE(json.find("\"phases\":["), std::string::npos);
+  EXPECT_NE(json.find("\"memory\":["), std::string::npos);
+}
+
 }
 }

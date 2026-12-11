@@ -16,6 +16,7 @@ Simulator::Simulator(const CostModel& cost, const Policy& policy, const Trace& t
 }
 
 Expected<RunMetrics> Simulator::run() {
+  note_memory(0);
   for (std::size_t index = 0; index < branches_.size(); ++index) {
     push_event(branches_[index].spec->start_us, index);
   }
@@ -28,6 +29,7 @@ Expected<RunMetrics> Simulator::run() {
   }
   metrics_.budget_blocks = cost_.budget_blocks();
   metrics_.block_bytes = cost_.block_bytes();
+  note_memory(metrics_.makespan_us);
   return metrics_;
 }
 
@@ -43,6 +45,9 @@ std::int64_t Simulator::blocks_for(std::int64_t tokens) const {
 std::optional<Error> Simulator::execute(const ReadyEvent& event) {
   BranchRuntime& branch = branches_[event.branch];
   const TimeUs start = std::max(event.time, server_free_);
+  if (start > event.time) {
+    metrics_.phases.push_back({branch.spec->id, event.time, start, "queued"});
+  }
   const bool resuming = branch.state == BranchState::kPaused;
   if (branch.state == BranchState::kPending) {
     if (auto problem = activate(branch)) {
@@ -54,6 +59,8 @@ std::optional<Error> Simulator::execute(const ReadyEvent& event) {
   if (!ready) {
     return ready.error();
   }
+  metrics_.phases.push_back(
+      {branch.spec->id, start, ready.value(), resuming ? "restore" : "prefill"});
   if (resuming) {
     const TimeUs stall = ready.value() - start;
     ++metrics_.resumes;
@@ -119,7 +126,7 @@ Expected<TimeUs> Simulator::make_resident(BranchRuntime& branch, TimeUs now) {
     table_.set_state(key, BlockState::kResident);
     table_.mark_materialized(key);
   }
-  note_peak();
+  note_memory(now);
   TimeUs ready = now + cost_.prefill_us(compute_tokens);
   if (swap_in_blocks > 0) {
     const std::int64_t bytes = swap_in_blocks * cost_.block_bytes();
@@ -191,10 +198,12 @@ void Simulator::evict(BlockKey key, EvictAction action, TimeUs now) {
     ++metrics_.swaps;
     metrics_.swap_out_bytes += cost_.block_bytes();
     link_free_ = std::max(link_free_, now) + cost_.swap_us(cost_.block_bytes());
+    note_memory(now);
     return;
   }
   table_.set_state(key, BlockState::kDropped);
   ++metrics_.drops;
+  note_memory(now);
 }
 
 std::optional<Error> Simulator::grow(BranchRuntime& branch, std::int64_t tokens, TimeUs now) {
@@ -210,7 +219,7 @@ std::optional<Error> Simulator::grow(BranchRuntime& branch, std::int64_t tokens,
       table_.retain(key);
       branch.table.push_back(key);
     }
-    note_peak();
+    note_memory(now);
   }
   branch.tokens = new_tokens;
   return std::nullopt;
@@ -225,6 +234,7 @@ std::optional<Error> Simulator::run_steps(std::size_t index, TimeUs now) {
       branch.state = BranchState::kPaused;
       branch.expected_resume = now + step.expected_us;
       branch.actual_resume = now + step.actual_us;
+      metrics_.phases.push_back({branch.spec->id, now, branch.actual_resume, "pause"});
       push_event(branch.actual_resume, index);
       finish_job(now);
       return std::nullopt;
@@ -232,7 +242,9 @@ std::optional<Error> Simulator::run_steps(std::size_t index, TimeUs now) {
     if (auto problem = grow(branch, step.tokens, now)) {
       return problem;
     }
+    const TimeUs decode_start = now;
     now += cost_.decode_us(step.tokens);
+    metrics_.phases.push_back({branch.spec->id, decode_start, now, "decode"});
     metrics_.decoded_tokens += step.tokens;
     for (const BlockKey& key : branch.table) {
       table_.touch(key, now);
@@ -251,9 +263,12 @@ void Simulator::finish_job(TimeUs now) {
   metrics_.makespan_us = std::max(metrics_.makespan_us, now);
 }
 
-void Simulator::note_peak() {
+void Simulator::note_memory(TimeUs now) {
   metrics_.peak_resident_blocks =
       std::max(metrics_.peak_resident_blocks, table_.count(BlockState::kResident));
+  metrics_.memory.push_back({now, table_.count(BlockState::kResident),
+                             table_.count(BlockState::kSwapped),
+                             table_.count(BlockState::kDropped)});
 }
 
 Expected<RunMetrics> simulate(const CostModel& cost, const Policy& policy, const Trace& trace) {
