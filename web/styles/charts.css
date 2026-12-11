@@ -27,29 +27,32 @@
   white-space: nowrap;
 }
 .chart-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  font: 11px var(--mono);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 24px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+  gap: 8px;
+}
+.chart-summary dt {
   color: var(--muted);
-  gap: 12px;
+  font-size: 10px;
 }
-.chart-summary strong {
-  color: var(--text);
-  font-size: 20px;
-  font-weight: 500;
+.chart-summary dd {
+  margin: 3px 0 0;
+  font: 12px var(--mono);
 }
-.chart-summary small {
-  font:
-    11px "DM Sans",
-    system-ui,
-    sans-serif;
-  color: var(--muted);
+.resident-point {
+  fill: var(--accent);
 }
-.chart-summary span b {
-  color: var(--text);
-  margin-left: 8px;
+.swap-point {
+  fill: var(--host);
+}
+.plot-target {
+  fill: transparent;
+  cursor: crosshair;
 }
 .chart-scroll {
   overflow-x: auto;

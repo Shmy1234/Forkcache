@@ -27,22 +27,34 @@ function stepPath(
   const x = (time: number) => 48 + (time / Math.max(run.makespan_us, 1)) * 826;
   const scale = memoryScale(run);
   const y = (blocks: number) => 146 - (blocks / scale) * 120;
-  return points
-    .map(
-      (point, index) =>
-        `${index ? "H" : "M"}${x(point.time_us)}${index ? "V" : ","}${y(point[key])}`,
-    )
+  const steps = points
+    .map((point) => `H${x(point.time_us)}V${y(point[key])}`)
     .join(" ");
+  return `M48,146 ${steps} H874`;
 }
 
-export function MemoryChart({ run, cursor }: { run: Run; cursor: number }) {
+export function MemoryChart({
+  run,
+  cursor,
+  onCursor,
+}: {
+  run: Run;
+  cursor: number;
+  onCursor: (cursor: number) => void;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const inspected = hover ?? cursor;
   const points = [...run.memory].sort((a, b) => a.time_us - b.time_us);
   const budgetMiB = (run.budget_blocks * run.block_bytes) / 1024 ** 2;
   const scaleMiB = (memoryScale(run) * run.block_bytes) / 1024 ** 2;
-  const budgetY = 146 - (run.budget_blocks / memoryScale(run)) * 120;
+  const plotY = (blocks: number) => 146 - (blocks / memoryScale(run)) * 120;
+  const budgetY = plotY(run.budget_blocks);
   const point = [...points]
     .reverse()
-    .find((sample) => sample.time_us <= cursor * run.makespan_us);
+    .find((sample) => sample.time_us <= inspected * run.makespan_us);
+  const cursorX = 48 + inspected * 826;
+  const mib = (blocks: number) =>
+    numeric((blocks * run.block_bytes) / 1024 ** 2, 0);
   return (
     <section className="panel memory-panel" aria-labelledby="memory-heading">
       <div className="panel-heading">
@@ -52,18 +64,29 @@ export function MemoryChart({ run, cursor }: { run: Run; cursor: number }) {
         </div>
         <span className="tag">MODELED MiB</span>
       </div>
-      <div className="chart-summary">
-        <strong>
-          {numeric(
-            ((point?.resident_blocks ?? 0) * run.block_bytes) / 1024 ** 2,
-            0,
-          )}{" "}
-          <small>MiB resident at cursor</small>
-        </strong>
-        <span>
-          KV budget <b>{numeric(budgetMiB, 0)} MiB</b>
-        </span>
-      </div>
+      {points.length > 0 && (
+        <dl
+          className="chart-summary"
+          aria-label="Modeled memory at inspected time"
+        >
+          <div>
+            <dt>{hover === null ? "Time cursor" : "Preview time"}</dt>
+            <dd>{numeric((inspected * run.makespan_us) / 1e6, 2)} s</dd>
+          </div>
+          <div>
+            <dt>Device resident</dt>
+            <dd>{mib(point?.resident_blocks ?? 0)} MiB</dd>
+          </div>
+          <div>
+            <dt>Host swapped</dt>
+            <dd>{mib(point?.swapped_blocks ?? 0)} MiB</dd>
+          </div>
+          <div>
+            <dt>Device budget</dt>
+            <dd>{mib(run.budget_blocks)} MiB</dd>
+          </div>
+        </dl>
+      )}
       {points.length ? (
         <div
           className="chart-scroll"
@@ -111,11 +134,51 @@ export function MemoryChart({ run, cursor }: { run: Run; cursor: number }) {
               className="swap-line"
             />
             <line
-              x1={48 + cursor * 826}
-              x2={48 + cursor * 826}
+              x1={cursorX}
+              x2={cursorX}
               y1="18"
               y2="146"
               className="cursor-line"
+            />
+            <circle
+              cx={cursorX}
+              cy={plotY(point?.resident_blocks ?? 0)}
+              r="3"
+              className="resident-point"
+            />
+            <circle
+              cx={cursorX}
+              cy={plotY(point?.swapped_blocks ?? 0)}
+              r="3"
+              className="swap-point"
+            />
+            <rect
+              className="plot-target"
+              x="48"
+              y="18"
+              width="826"
+              height="128"
+              onPointerMove={(event) => {
+                if (event.pointerType === "mouse") {
+                  const bounds = event.currentTarget.getBoundingClientRect();
+                  setHover(
+                    Math.min(
+                      1,
+                      Math.max(0, (event.clientX - bounds.left) / bounds.width),
+                    ),
+                  );
+                }
+              }}
+              onPointerLeave={() => setHover(null)}
+              onClick={(event) => {
+                const bounds = event.currentTarget.getBoundingClientRect();
+                const fraction = Math.min(
+                  1,
+                  Math.max(0, (event.clientX - bounds.left) / bounds.width),
+                );
+                onCursor(Math.round(fraction * 1000) / 1000);
+                setHover(null);
+              }}
             />
             {[0, 0.25, 0.5, 0.75, 1].map((part) => (
               <text key={part} x={48 + part * 826} y="170" textAnchor="middle">

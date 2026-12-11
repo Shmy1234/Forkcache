@@ -118,7 +118,7 @@ function Workspace({ dataset }: { dataset: Dataset }) {
         <Tabs.Content value="explore">
           <div className="trace-panels">
             <div>
-              <MemoryChart run={run} cursor={cursor} />
+              <MemoryChart run={run} cursor={cursor} onCursor={setCursor} />
               <div className="scrubber">
                 <label htmlFor="time-cursor">Inspect modeled time</label>
                 <input

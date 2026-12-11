@@ -246,3 +246,25 @@ test("scrubs and changes result tabs by keyboard", async ({ page }) => {
   await expect(explore).toHaveAttribute("aria-selected", "true");
   await expect(scrubber).toHaveValue("0");
 });
+
+test("previews chart samples and pins the inspected time", async ({ page }) => {
+  await page.goto("/?policy=heuristic&cursor=0");
+  const plot = page.locator(".plot-target");
+  const bounds = (await plot.boundingBox())!;
+  const position = { x: Math.round(bounds.width / 2), y: 12 };
+  const readout = page
+    .locator(".chart-summary")
+    .getByText("Preview time", { exact: true });
+  const slider = page.getByRole("slider");
+  await plot.hover({ position });
+  await expect(readout).toBeVisible();
+  await expect(slider).toHaveValue("0");
+  await plot.click({ position });
+  await expect(
+    page.locator(".chart-summary").getByText("Time cursor", { exact: true }),
+  ).toBeVisible();
+  expect(Number(await slider.inputValue())).toBeCloseTo(50, 0);
+  await expect(
+    page.locator(".chart-summary").getByText("Host swapped", { exact: true }),
+  ).toBeVisible();
+});
