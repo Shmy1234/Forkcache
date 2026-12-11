@@ -81,6 +81,9 @@ Expected<Trace> parse_trace(std::string_view text) {
   bool header_seen = false;
   while (std::getline(stream, line)) {
     ++number;
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
     std::istringstream fields(line);
     std::string word;
     if (!(fields >> word)) {

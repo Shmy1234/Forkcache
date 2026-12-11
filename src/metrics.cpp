@@ -4,6 +4,30 @@
 #include <sstream>
 
 namespace forkcache {
+namespace {
+
+void write_timeline(std::ostringstream& out, const RunMetrics& metrics) {
+  out << ",\"phases\":[";
+  bool first = true;
+  for (const auto& phase : metrics.phases) {
+    out << (first ? "" : ",") << "{\"branch\":" << phase.branch
+        << ",\"start_us\":" << phase.start_us << ",\"end_us\":" << phase.end_us
+        << ",\"state\":\"" << phase.state << "\"}";
+    first = false;
+  }
+  out << "],\"memory\":[";
+  first = true;
+  for (const auto& point : metrics.memory) {
+    out << (first ? "" : ",") << "{\"time_us\":" << point.time_us
+        << ",\"resident_blocks\":" << point.resident_blocks
+        << ",\"swapped_blocks\":" << point.swapped_blocks
+        << ",\"dropped_blocks\":" << point.dropped_blocks << "}";
+    first = false;
+  }
+  out << "]";
+}
+
+}
 
 double RunMetrics::modeled_goodput_tokens_per_s() const {
   if (makespan_us <= 0) {
@@ -35,7 +59,9 @@ std::string to_json(std::string_view policy, const RunMetrics& metrics) {
       << "\"peak_memory_bytes\":" << metrics.peak_resident_blocks * metrics.block_bytes << ","
       << "\"resumes\":" << metrics.resumes << ","
       << "\"stalled_resumes\":" << metrics.stalled_resumes << ","
-      << "\"resume_stall_us\":" << metrics.resume_stall_us << "}";
+      << "\"resume_stall_us\":" << metrics.resume_stall_us;
+  write_timeline(out, metrics);
+  out << "}";
   return out.str();
 }
 

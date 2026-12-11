@@ -30,4 +30,8 @@ Line based, text. Header `forkcache-trace 1`. `branch <id> <start_us> <parent|-1
 `key=value` lines: `layers`, `kv_heads`, `head_dim`, `dtype_bytes`, `block_tokens`, `params_billion`, `gpu_tflops`, `gpu_mfu`, `gpu_hbm_gbps`, `pcie_gbps`, `kv_budget_mib`, `host_swap_mib`.
 
 ## Decisions
-No ADR needed yet: no dependency beyond GoogleTest (named in the C++ standard) was added. Build warnings-as-errors is off until the first Linux CI run is clean.
+The static showcase boundary and frontend dependencies are recorded in `docs/adr/0001-showcase-results-boundary.md`. The build still defaults warnings-as-errors off; local showcase verification explicitly enables `FORKCACHE_WERROR`. Linux compiler verification remains outstanding.
+
+## Showcase dependency direction
+
+Node tools orchestrate CMake, the Python CLI, and the C++ CLI into versioned JSON. The React/Vite/TypeScript page reads validated JSON only. It never imports Python or implements policy simulation. See docs/showcase.md for the dataset contract and user workflow.

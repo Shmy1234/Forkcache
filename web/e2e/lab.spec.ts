@@ -1,0 +1,216 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
+import { numeric } from "../data";
+import type { Dataset } from "../types";
+
+const dataset = JSON.parse(
+  readFileSync("public/demo/dataset.json", "utf8"),
+) as Dataset;
+
+test("switches policies and seeds using real simulator outputs, and exports JSON", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Keep what runs next." }),
+  ).toBeVisible();
+  await page.getByLabel("Retention policy").selectOption("lru");
+  const expected = dataset.scenarios[0].traces[0].results.lru!;
+  await expect(page.locator(".primary-stat strong")).toHaveText(
+    numeric(expected.modeled_goodput_tokens_per_s),
+  );
+  await page.getByLabel("Trace seed").selectOption("1235");
+  await expect(page).toHaveURL(/seed=1235/);
+  await page
+    .getByRole("combobox", { name: "Workload", exact: true })
+    .selectOption("roomy");
+  await expect(page.getByText("16384 MiB KV / 2048 MiB host")).toBeVisible();
+  await page.getByRole("slider").focus();
+  await page.keyboard.press("ArrowRight");
+  await page
+    .getByRole("button", { name: "Inspect branch 0", exact: true })
+    .click();
+  await expect(page.getByText(/Branch 0 \/ root/)).toBeVisible();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export results" }).click();
+  const download = await downloading;
+  expect(JSON.parse(readFileSync((await download.path())!, "utf8"))).toEqual(
+    dataset,
+  );
+});
+
+for (const theme of ["dark", "light"]) {
+  test(`has no automated WCAG AA violations in ${theme} mode`, async ({
+    page,
+  }) => {
+    await page.goto(`/?theme=${theme}&policy=lifecycle&seed=1234`);
+    await expect(
+      page.getByRole("heading", { name: "Keep what runs next." }),
+    ).toBeVisible();
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    await page.screenshot({
+      path: `artifacts/${theme}-dashboard.png`,
+      fullPage: true,
+    });
+    await page.getByRole("tab", { name: "Model & evidence" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Evidence, with its boundaries." }),
+    ).toBeVisible();
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+  });
+}
+
+test("handles failed loads, invalid imports, and recovery without losing valid data", async ({
+  page,
+}) => {
+  await page.route("**/demo/dataset.json", (route) =>
+    route.fulfill({ status: 503, body: "unavailable" }),
+  );
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText(
+    "Could not load results.",
+  );
+  await page.getByLabel("Import result file").setInputFiles({
+    name: "demo.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(dataset)),
+  });
+  await expect(
+    page.getByRole("heading", { name: "Keep what runs next." }),
+  ).toBeVisible();
+  await page.getByLabel("Retention policy").selectOption("lru");
+  await page.getByRole("tab", { name: "Model & evidence" }).click();
+  await page.getByLabel("Import result file").setInputFiles({
+    name: "bad.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"schema_version":9}'),
+  });
+  await expect(page.getByRole("alert")).toContainText("schema version");
+  await expect(page.getByLabel("Retention policy")).toHaveValue("lru");
+  await expect(
+    page.getByRole("tab", { name: "Model & evidence" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(
+    page.getByRole("heading", { name: "Keep what runs next." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("shows loading and empty states", async ({ page }) => {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/demo/dataset.json", async (route) => {
+    await gate;
+    await route.fulfill({
+      json: { schema_version: 1, evidence: "modeled", scenarios: [] },
+    });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("status")).toContainText(
+    "Reading simulator outputs",
+  );
+  release();
+  await expect(
+    page.getByRole("heading", { name: "No experiment runs yet." }),
+  ).toBeVisible();
+});
+
+test("keeps the mobile layout within the viewport and honors deep links", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?workload=balanced&policy=prefix&seed=1235&theme=light");
+  await expect(page.getByLabel("Retention policy")).toHaveValue("prefix");
+  await expect(page.getByLabel("Trace seed")).toHaveValue("1235");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await page.screenshot({
+    path: "artifacts/mobile-dashboard.png",
+    fullPage: true,
+  });
+});
+
+test("plots host occupancy above the device budget without clipping", async ({
+  page,
+}) => {
+  await page.goto("/?workload=pressure&policy=heuristic&seed=1235");
+  await expect(
+    page.getByRole("heading", { name: "Memory over time" }),
+  ).toBeVisible();
+  const path = await page.locator(".swap-line").getAttribute("d");
+  expect(path).not.toMatch(/-\d/);
+});
+
+test("restores the inspected time and evidence tab from the URL", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?workload=pressure&policy=lifecycle&seed=1235&cursor=25&view=method",
+  );
+  await expect(
+    page.getByRole("tab", { name: "Model & evidence" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Explore trace" }).click();
+  await expect(page.getByRole("slider")).toHaveValue("25");
+  await page.getByRole("slider").fill("75");
+  await expect(page).toHaveURL(/cursor=75/);
+  const valueText = await page
+    .getByRole("slider")
+    .getAttribute("aria-valuetext");
+  expect(valueText).toMatch(/seconds modeled/);
+  await page.reload();
+  await expect(page.getByRole("slider")).toHaveValue("75");
+  await page.getByRole("tab", { name: "Model & evidence" }).click();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Evidence, with its boundaries." }),
+  ).toBeVisible();
+});
+
+test("keeps all header actions reachable at 320 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Keep what runs next." }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  for (const name of ["Import JSON", "Export results"]) {
+    const bounds = await page.getByRole("button", { name }).boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+  }
+  await page.screenshot({
+    path: "artifacts/narrow-dashboard.png",
+    fullPage: true,
+  });
+});
