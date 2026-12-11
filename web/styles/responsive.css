@@ -1,0 +1,247 @@
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (min-width: 1500px) {
+  main {
+    padding-top: 32px;
+  }
+  .workspace-heading {
+    margin-top: 44px;
+  }
+  .stat-card {
+    padding: 24px;
+  }
+}
+@media (max-width: 1100px) {
+  .control-caption {
+    display: none;
+  }
+  .experiment-controls {
+    gap: 16px;
+  }
+  .config-summary {
+    max-width: 160px;
+  }
+  .run-heading {
+    display: block;
+  }
+  .run-heading p {
+    margin-top: 7px;
+  }
+  .evidence-pill {
+    align-self: flex-start;
+  }
+  .workspace-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+@media (max-width: 760px) {
+  main {
+    padding: 16px 16px 0;
+  }
+  .app-header {
+    padding: 0 16px;
+    height: 68px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .version,
+  .desktop-only {
+    display: none;
+  }
+  nav {
+    gap: 6px;
+  }
+  nav button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .primary-button span {
+    padding-left: 4px;
+  }
+  .experiment-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 16px;
+  }
+  select {
+    min-width: 0;
+    width: 100%;
+  }
+  .config-summary {
+    max-width: none;
+    text-align: left;
+    margin-left: 0;
+  }
+  .workspace-heading {
+    margin: 28px 0 22px;
+  }
+  .stat-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-card {
+    padding: 16px;
+  }
+  .stat-card strong {
+    font-size: 27px;
+  }
+  .stat-card > span {
+    font-size: 11px;
+  }
+  .view-tabs {
+    gap: 20px;
+  }
+  .run-context {
+    display: none;
+  }
+  .panel-heading {
+    padding: 18px 16px;
+  }
+  .panel-heading h2 {
+    font-size: 16px;
+  }
+  .tag {
+    font-size: 8px;
+  }
+  .chart-summary {
+    padding: 0 16px;
+    align-items: flex-start;
+  }
+  .chart-summary strong {
+    font-size: 17px;
+  }
+  .chart-summary small {
+    display: block;
+    margin-top: 4px;
+  }
+  .chart-summary > span {
+    font-size: 9px;
+    display: grid;
+    gap: 4px;
+    text-align: right;
+  }
+  .chart-summary span b {
+    margin: 0;
+  }
+  .memory-chart {
+    min-width: 640px;
+    height: 180px;
+    padding: 12px 16px 0;
+  }
+  .chart-scroll-hint,
+  .table-scroll-hint {
+    display: block;
+    padding: 0 16px 14px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .table-scroll-hint {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .legend {
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 12px;
+  }
+  .legend-end {
+    width: 100%;
+    margin: 0;
+  }
+  .scrubber {
+    gap: 12px;
+    font-size: 10px;
+  }
+  .scrubber output {
+    min-width: 56px;
+    font-size: 10px;
+  }
+  .search-label {
+    font-size: 0;
+    gap: 0;
+  }
+  .search-label input {
+    width: 80px;
+  }
+  .timeline-axis {
+    padding-left: 16px;
+    padding-right: 16px;
+    grid-template-columns: 60px 1fr 1fr;
+  }
+  .timeline-scroll {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .branch-name {
+    width: 46px;
+  }
+  .panel-note {
+    padding: 12px 16px;
+    font-size: 10px;
+  }
+  .comparison .panel-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .methodology {
+    padding: 20px;
+  }
+  .method-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  footer {
+    font-size: 8px;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    gap: 14px;
+  }
+  .app-header nav {
+    width: 100%;
+  }
+  .app-header nav button {
+    min-height: 40px;
+    font-size: 12px;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .app-header nav button:first-child {
+    flex: 0 0 40px;
+  }
+  .stat-card strong {
+    font-size: clamp(21px, 6.5vw, 27px);
+  }
+  .scrubber {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .scrubber label {
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .experiment-controls {
+    grid-template-columns: 1fr;
+  }
+}
