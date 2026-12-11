@@ -122,9 +122,9 @@ test("shows loading and empty states", async ({ page }) => {
     });
   });
   await page.goto("/");
-  await expect(page.getByRole("status")).toContainText(
-    "Reading simulator outputs",
-  );
+  await expect(
+    page.getByRole("status", { name: "Loading results" }),
+  ).toContainText("Reading simulator outputs");
   release();
   await expect(
     page.getByRole("heading", { name: "No experiment runs yet." }),
@@ -267,4 +267,70 @@ test("previews chart samples and pins the inspected time", async ({ page }) => {
   await expect(
     page.locator(".chart-summary").getByText("Host swapped", { exact: true }),
   ).toBeVisible();
+});
+
+test("recovers from broken JSON and exports the imported dataset", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const importButton = page.getByRole("button", { name: "Import JSON" });
+  const exportButton = page.getByRole("button", { name: "Export results" });
+  const file = page.getByLabel("Import result file");
+  await expect(exportButton).toBeEnabled();
+  await importButton.focus();
+  await importButton.press("Tab");
+  await expect(exportButton).toBeFocused();
+  await exportButton.press("Tab");
+  await expect(page.getByRole("combobox", { name: "Workload" })).toBeFocused();
+
+  await file.setInputFiles({
+    name: "fixture.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{"),
+  });
+  await expect(page.getByRole("alert")).toContainText(
+    "fixture.json: Choose a valid JSON file exported from Forkcache.",
+  );
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(importButton).toBeFocused();
+
+  const imported = { ...dataset, scenarios: dataset.scenarios.slice(0, 1) };
+  await file.setInputFiles({
+    name: "fixture.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(imported)),
+  });
+  await expect(page.getByText("Imported fixture.json")).toBeVisible();
+  const downloading = page.waitForEvent("download");
+  await exportButton.click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("forkcache-results.json");
+  expect(JSON.parse(readFileSync((await download.path())!, "utf8"))).toEqual(
+    imported,
+  );
+});
+
+test("keeps imported results when the bundled request is still pending", async ({
+  page,
+}) => {
+  await page.route("**/demo/dataset.json", async (route) => {
+    await route.request().response();
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("status", { name: "Loading results" }),
+  ).toBeVisible();
+  const imported = { ...dataset, scenarios: dataset.scenarios.slice(1, 2) };
+  await page.getByLabel("Import result file").setInputFiles({
+    name: "early.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(imported)),
+  });
+  await expect(page.getByText("Imported early.json")).toBeVisible();
+  await expect(
+    page.getByRole("status", { name: "Loading results" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Workload" })).toHaveValue(
+    imported.scenarios[0].id,
+  );
 });

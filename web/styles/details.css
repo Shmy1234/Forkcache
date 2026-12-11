@@ -167,3 +167,14 @@ footer > span:first-child {
     transform: scaleX(0.6);
   }
 }
+
+.error-banner span,
+.import-status {
+  overflow-wrap: anywhere;
+}
+
+.import-status {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}

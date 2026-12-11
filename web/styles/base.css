@@ -75,7 +75,8 @@ button {
 button:hover {
   background: var(--subtle);
 }
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
   opacity: 0.5;
   cursor: default;
 }
