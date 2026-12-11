@@ -1,9 +1,8 @@
 # PROGRESS
 
 ## Current state
-Finish and polish work remains uncommitted on `agent/v1-finish`, based on `e086587`.
-This run kept the current branch and treated `.git` and the external `.factory` directory as read-only.
-No commits, pushes, PR updates, external writes, or push-script writes were attempted.
+Finish and polish work is committed on `agent/v1-finish` (based on `origin/main` at `e086587`) in small logical commits.
+The branch is ready for a pull request titled "v1: finish and polish"; it is not pushed or merged.
 The original research spec is still a draft; owner acceptance tests have not been approved.
 
 ## What works
@@ -59,8 +58,7 @@ The original research spec is still a draft; owner acceptance tests have not bee
   No batching, fitted production workloads, pybind11, Parquet, online deployment, or per-block address histories.
 
 ## Handoff
-- `COMMIT_PLAN.txt` lists the starting uncommitted changes first, then each logical change from this run.
-  The existing `.git/info/exclude` ignores that plan; it was left unchanged. The root file is present.
-- `handoff/Forkcache-finish-pr-body.md` contains the local review description and verification summary.
-- Existing handoff scripts predate this run and target the older branch. They were left untouched and
-  were not executed. `handoff/README.md` replaces their stale execution instructions with this workflow.
+- Run `C:\dev\portfolio\.factory\scripts\push-Forkcache-finish.ps1` to push the branch and open the PR.
+  The PR carries `protected-change` because `package.json` and `package-lock.json` are new.
+- Session fix: the bundled-demo test failed under colored terminal output; the demo now prints a plain URL.
+  After it, 7 Node tests and 45 Python tests passed again in this session; C++ was not rebuilt (no compiler on this host).
