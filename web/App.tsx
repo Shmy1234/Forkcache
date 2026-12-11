@@ -14,6 +14,14 @@ import type { Dataset, Policy } from "./types";
 
 const query = new URLSearchParams(window.location.search);
 const initialPolicy = query.get("policy") as Policy;
+const cursorKeySteps: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowDown: -1,
+  ArrowRight: 1,
+  ArrowUp: 1,
+  PageDown: -10,
+  PageUp: 10,
+};
 
 function Workspace({ dataset }: { dataset: Dataset }) {
   const [scenarioId, setScenarioId] = useState(
@@ -120,11 +128,24 @@ function Workspace({ dataset }: { dataset: Dataset }) {
                   max="100"
                   step="0.1"
                   value={cursor * 100}
+                  aria-describedby="scrubber-keys"
+                  onKeyDown={(event) => {
+                    if (!Object.hasOwn(cursorKeySteps, event.key)) return;
+                    event.preventDefault();
+                    const tenths =
+                      Math.round(cursor * 1000) +
+                      cursorKeySteps[event.key] * 10;
+                    setCursor(Math.min(1000, Math.max(0, tenths)) / 1000);
+                  }}
                   aria-valuetext={`${numeric((cursor * run.makespan_us) / 1e6, 2)} seconds modeled`}
                   onChange={(event) =>
                     setCursor(Number(event.target.value) / 100)
                   }
                 />
+                <span className="sr-only" id="scrubber-keys">
+                  Use arrow keys for one percent, Page Up or Down for ten
+                  percent, and Home or End to jump to the start or end.
+                </span>
                 <output htmlFor="time-cursor">
                   {numeric((cursor * run.makespan_us) / 1e6, 2)} s
                 </output>

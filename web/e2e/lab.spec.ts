@@ -214,3 +214,35 @@ test("keeps all header actions reachable at 320 pixels", async ({ page }) => {
     fullPage: true,
   });
 });
+
+test("scrubs and changes result tabs by keyboard", async ({ page }) => {
+  await page.goto("/?cursor=25");
+  const scrubber = page.getByRole("slider", { name: "Inspect modeled time" });
+  await scrubber.focus();
+  await scrubber.press("ArrowRight");
+  await expect(scrubber).toHaveValue("26");
+  await scrubber.press("PageUp");
+  await expect(scrubber).toHaveValue("36");
+  await scrubber.press("End");
+  await expect(scrubber).toHaveValue("100");
+  await scrubber.press("Home");
+  await expect(scrubber).toHaveValue("0");
+  await expect(scrubber).toHaveAttribute(
+    "aria-valuetext",
+    "0.00 seconds modeled",
+  );
+
+  const explore = page.getByRole("tab", { name: "Explore trace" });
+  const method = page.getByRole("tab", { name: "Model & evidence" });
+  await explore.focus();
+  await explore.press("ArrowRight");
+  await expect(method).toBeFocused();
+  await expect(method).toHaveAttribute("aria-selected", "true");
+  await expect(
+    page.getByRole("tabpanel", { name: "Model & evidence" }),
+  ).toBeVisible();
+  await method.press("Home");
+  await expect(explore).toBeFocused();
+  await expect(explore).toHaveAttribute("aria-selected", "true");
+  await expect(scrubber).toHaveValue("0");
+});
