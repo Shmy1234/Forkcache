@@ -271,10 +271,7 @@ export function Timeline({
             aria-label={`Inspect branch ${branch.branch_id}`}
             aria-pressed={selected === branch.branch_id}
           >
-            <span className="branch-name">
-              <span>{branch.parent_id < 0 ? "R" : "B"}</span>
-              {String(branch.branch_id).padStart(2, "0")}
-            </span>
+            <span className="branch-name">{branch.branch_id}</span>
             <span className="branch-track">
               <i
                 className="timeline-cursor"

@@ -258,12 +258,6 @@
   color: var(--muted);
   text-align: left;
 }
-.branch-name > span {
-  display: inline-block;
-  width: 20px;
-  font-size: 8px;
-  color: var(--muted);
-}
 .branch-track {
   position: relative;
   height: 16px;

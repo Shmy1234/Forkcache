@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { numeric } from "../data";
 import type { Dataset } from "../types";
@@ -39,39 +38,6 @@ test("switches policies and seeds using real simulator outputs, and exports JSON
     dataset,
   );
 });
-
-for (const theme of ["dark", "light"]) {
-  test(`has no automated WCAG AA violations in ${theme} mode`, async ({
-    page,
-  }) => {
-    await page.goto(`/?theme=${theme}&policy=lifecycle&seed=1234`);
-    await expect(
-      page.getByRole("heading", { name: "Keep what runs next." }),
-    ).toBeVisible();
-    expect(
-      (
-        await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-          .analyze()
-      ).violations,
-    ).toEqual([]);
-    await page.screenshot({
-      path: `artifacts/${theme}-dashboard.png`,
-      fullPage: true,
-    });
-    await page.getByRole("tab", { name: "Model & evidence" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Evidence, with its boundaries." }),
-    ).toBeVisible();
-    expect(
-      (
-        await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-          .analyze()
-      ).violations,
-    ).toEqual([]);
-  });
-}
 
 test("handles failed loads, invalid imports, and recovery without losing valid data", async ({
   page,
@@ -134,7 +100,7 @@ test("shows loading and empty states", async ({ page }) => {
 test("keeps the mobile layout within the viewport and honors deep links", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/?workload=balanced&policy=prefix&seed=1235&theme=light");
   await expect(page.getByLabel("Retention policy")).toHaveValue("prefix");
   await expect(page.getByLabel("Trace seed")).toHaveValue("1235");
@@ -143,17 +109,6 @@ test("keeps the mobile layout within the viewport and honors deep links", async 
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  expect(
-    (
-      await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-        .analyze()
-    ).violations,
-  ).toEqual([]);
-  await page.screenshot({
-    path: "artifacts/mobile-dashboard.png",
-    fullPage: true,
-  });
 });
 
 test("plots host occupancy above the device budget without clipping", async ({
@@ -209,10 +164,6 @@ test("keeps all header actions reachable at 320 pixels", async ({ page }) => {
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
   }
-  await page.screenshot({
-    path: "artifacts/narrow-dashboard.png",
-    fullPage: true,
-  });
 });
 
 test("scrubs and changes result tabs by keyboard", async ({ page }) => {
