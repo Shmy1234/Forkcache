@@ -1,64 +1,52 @@
 # PROGRESS
 
 ## Current state
-Finish and polish work is committed on `agent/v1-finish` (based on `origin/main` at `e086587`) in small logical commits.
-The branch is ready for a pull request titled "v1: finish and polish"; it is not pushed or merged.
-The original research spec is still a draft; owner acceptance tests have not been approved.
 
-## What works
-- Seeded Python traces, C++ event simulation, four retention policies, bounded device and host memory,
-  shared prefixes, pause/resume costs, multi-seed comparisons, and paired confidence intervals.
-- Windows CRLF traces and strict finite numeric/config-dimension validation with regressions.
-- Exported branch execution phases and aggregate block-state occupancy, replayed by React.
-- Dark-first React/Vite/TypeScript lab with budget/policy/seed controls, memory chart, branch phases,
-  time scrubber, paired comparison table, assumptions, light theme, and validated JSON import/export.
-- Shared URLs retain workload, policy, seed, theme, time cursor, and the selected results tab.
-- Import validation rejects malformed metadata, invalid parent/policy references, inconsistent sample
-  counts, fractional block occupancy, duplicate seeds, and non-finite paired evidence.
-- Invalid imports preserve both the last valid dataset and the current policy/tab selection.
-- Explicit loading, empty, HTTP-error, import-error, and recovery states; keyboard controls and focus.
-- Mobile header actions remain reachable at 320 pixels; narrow selectors use a single column.
-  Memory charts and comparison tables scroll horizontally with keyboard focus and visible guidance.
-- `npm run demo -- --bundled` installs frontend dependencies when needed and opens committed evidence
-  with Node alone. Add `--no-open` to serve headlessly; use `npm.cmd` in restricted PowerShell.
-- `npm run demo` builds/tests C++, regenerates seeded evidence, serves the lab, and requests a browser.
-- Three modeled budgets, ten paired seeds per budget, three agents per seed, two trace previews.
-- Recruiter README with guided exploration, architecture, screenshot, scripted results, and limits.
+Forkcache v2 polish is committed locally on `agent/v2-polish`, based on `origin/main` at
+`9268ed5`. The branch has no push or merge from this pass. No protected paths changed.
 
-## Measured verification in this run
-- Existing portable Python 3.11: 45 tests passed; ruff formatting/lint and strict mypy passed.
-- Existing local Clang via Zig: Release build with project warnings-as-errors; 28 CTest checks passed,
-  including CLI integration. The initial existing Debug test binaries also passed all 28 checks.
-- Frontend format, lint, types, and production build passed.
-- Six dataset-contract tests, one real HTTP bundled-demo test, and nine Chromium browser tests passed.
-- Browser checks cover policy/seed selection, exports, import recovery with preserved selection,
-  loading/empty/error states, tab/time deep links, mobile layout, and host-memory chart scaling.
-- Automated axe checks found no WCAG AA violations in dark/light views, the evidence tab, and mobile.
-  Desktop, light/mobile, and narrow-screen screenshots were inspected.
-- Viewport/content widths matched at 320, 390, 768, 900, 1024, and 1440 pixels.
-- Full demo rebuilt, tested, regenerated evidence, and served HTML and modeled JSON with HTTP 200.
-  The bundled command separately served the correct lab and modeled JSON with HTTP 200.
-- Regenerated dataset SHA-256 matches the starting bundle:
+- Desktop shows the memory chart and branch timeline side by side. Phone layouts keep
+  experiment selectors in two compact rows and contain chart and table scrolling.
+- Both themes distinguish device resident memory, host swapped memory, and the device
+  budget. Chart hover previews occupancy, and clicking pins the shared time cursor.
+- The scrubber supports one-percent arrow steps, ten-percent Page Up and Page Down
+  steps, and Home and End. Radix tabs provide arrow-key navigation.
+- Invalid JSON keeps the current results and selection. Successful imports name the
+  source file and cancel any pending bundled load. Export returns the active dataset.
+- The README includes rendered dark desktop, light desktop, and phone screenshots.
+  Its modeled table and `docs/results.md` match the shared generator formatter and
+  the committed reports. The bundled dataset SHA-256 is
   `75478D3A34ABA8D58DABCEE59F48A8D1778E1535CA498865AAD582C1FF1E2847`.
-- Logs are in `artifacts/verify/finish-polish/`; generated tool/build artifacts remain ignored.
-- No functional tests are known to fail. No tests were skipped, disabled, weakened, or deleted.
 
-## Verification limits and remaining work
-- Direct `./verify --fast` cannot launch on this Windows host (Access denied); no POSIX shell was
-  available on PATH. Component checks were run separately. This run does not claim a wrapper PASS.
-- Default Playwright lookup lacked Chromium; browser checks used the existing `artifacts/browsers` cache.
-  The compiler initially hit its default cache permissions; the existing workspace caches allowed build.
-- Diff guard fails only for the pre-existing new `package-lock.json`, requiring protected-change review.
-  This run did not edit protected paths. Commit-message guard passes.
-- `gh issue view 4` returned HTTP 401. No authentication setup or public actions were attempted.
-- Browser auto-launch, fresh dependency installation, Linux GCC, sanitizers, clang-tidy, manual
-  accessibility conformance, and independent verification remain unverified in this run.
-- All performance evidence is modeled from synthetic traces and assumed costs, never GPU measurements.
-- One serial compute server and swap link; immediate device release on swap-out; decode allocation up front.
-  No batching, fitted production workloads, pybind11, Parquet, online deployment, or per-block address histories.
+## Measured verification
 
-## Handoff
-- Run `C:\dev\portfolio\.factory\scripts\push-Forkcache-finish.ps1` to push the branch and open the PR.
-  The PR carries `protected-change` because `package.json` and `package-lock.json` are new.
-- Session fix: the bundled-demo test failed under colored terminal output; the demo now prints a plain URL.
-  After it, 7 Node tests and 45 Python tests passed again in this session; C++ was not rebuilt (no compiler on this host).
+Windows with Python 3.11.9, Node 26.13.1, npm 11.20.0, and local Google Chrome 158.0.8127.108.
+
+| Check | Result |
+|---|---|
+| Ruff formatting | 56 files already formatted |
+| Ruff lint | Passed |
+| Strict mypy | Passed across 20 source files |
+| pytest | 62 passed |
+| Prettier, ESLint, TypeScript, and Vite production build | Passed |
+| Node dataset and HTTP demo tests | 10 passed |
+| Playwright | 21 passed |
+| axe WCAG AA | Zero violations across both result views in all six audited layouts |
+| Docs, hygiene, diff, and commit-message guards | Passed |
+
+The browser tests round-trip all 12 budget/policy combinations and exercise keyboard
+scrubbing and tabs, chart previews, failed-load recovery, malformed imports, and JSON
+export. The six audited layouts cover 1440 px dark, 1280 px light, and both themes
+at 375 px and 320 px. The document width matched the viewport in both views for each.
+The three full-page screenshots were captured in Playwright and visually inspected.
+
+## Verification limits
+
+- Git for Windows ran `sh ./verify --fast`. All available steps passed. The wrapper
+  returned failure because `cmake` and `ctest` are unavailable on PATH. The C++ build,
+  CTest suite and CLI integration, and native evidence regeneration were skipped.
+  Linux CI and its bundled Playwright Chromium were not run locally.
+- Wrapper logs are under `artifacts/verify/20261211T114643Z/`. Additional local
+  checks are logged under `artifacts/verify/v2-polish/`.
+- Performance evidence is modeled from synthetic workloads and assumed costs. The
+  research spec remains a draft pending owner approval and acceptance tests.

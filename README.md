@@ -16,9 +16,13 @@ On Windows PowerShell with script execution disabled, use `npm.cmd` in place of 
 
 Start with **Memory pressure** and switch between **LRU** and **Lifecycle-aware**. Scrub the memory chart, select a branch to inspect its origin, then compare the paired policy results. Switch to **Low-pressure control** to see a budget where retention adds no modeled goodput. **Model & evidence** explains the assumptions and reproduction commands.
 
-The lab includes dark/light themes, JSON import/export, shareable URLs that preserve workload, policy, seed, time cursor, and evidence tab, and explicit loading, empty, and error states. Mobile charts and tables scroll horizontally; focus them to scroll with the keyboard. For frontend development, use `npm ci` followed by `npm run dev`.
+Hover over the memory chart to preview occupancy. Click the plot or use the time slider to inspect the same point in the branch timeline. The slider supports arrow keys, Page Up and Page Down, and Home and End. Use the arrow keys between the result tabs. On a phone, the chart and comparison table scroll horizontally.
 
-![Forkcache lab showing modeled memory occupancy, branch phases, and paired policy comparisons](docs/images/dashboard.png)
+Import and export complete JSON datasets from the header. Copy the page URL to share the workload, policy, seed, theme, cursor, and tab for the bundled results. For an imported dataset, share the JSON file as well. For frontend development, use `npm ci` followed by `npm run dev`.
+
+![Forkcache lab in dark mode showing modeled memory occupancy, branch phases, and paired policy comparisons](docs/images/dashboard.png)
+
+[Light desktop screenshot](docs/images/dashboard-light.png) ? [Mobile screenshot](docs/images/dashboard-mobile.png)
 
 ## Reproduce end to end
 
@@ -86,7 +90,7 @@ sh ./verify --fast
 sh ./verify --full
 ```
 
-Checks cover Python formatting, lint, types and tests; frontend formatting, lint, types, schema validation, browser interactions, and axe accessibility checks; and CMake/CTest including CLI integration. Full verification also checks protected paths against main. The dependency manifests in this change require owner review with the `protected-change` label. The precise measured verification status is in [PROGRESS.md](PROGRESS.md).
+Verification runs Python and frontend checks, Playwright interactions, axe WCAG AA checks, and native build and integration tests. `npm run test:browser` uses local Google Chrome on Windows when it is installed at the standard path. CI uses Playwright Chromium. See [PROGRESS.md](PROGRESS.md) for measured verification results.
 
 ## Limitations
 
@@ -94,4 +98,4 @@ Checks cover Python formatting, lint, types and tests; frontend formatting, lint
 - The engine uses one serial compute server and one swap link. It omits batching, kernel behavior, network overhead, and production workload fitting. Swap-out frees device blocks immediately; decode allocates blocks up front. Completed branches leave cache entries available for prefix reuse and eviction.
 - The timeline shows branch execution phases and aggregate block-state occupancy, not individual block-address histories. Restore combines recomputation and swap-in.
 - The research spec remains a draft awaiting owner approval and owner-authored acceptance tests. pybind11, Parquet, online deployment, and real GPU validation remain future extensions.
-- Local Windows Clang verification does not replace Linux GCC, sanitizer, clang-tidy, manual accessibility, or independent review. See [the spec](docs/spec.md) for the research hypothesis and evaluation protocol.
+- See [the spec](docs/spec.md) for the research hypothesis and evaluation protocol.

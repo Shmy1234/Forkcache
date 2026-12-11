@@ -1,5 +1,6 @@
 .panel {
   background: var(--surface);
+  box-shadow: 0 3px 12px var(--surface-shadow);
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
@@ -26,29 +27,32 @@
   white-space: nowrap;
 }
 .chart-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  font: 11px var(--mono);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 24px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+  gap: 8px;
+}
+.chart-summary dt {
   color: var(--muted);
-  gap: 12px;
+  font-size: 10px;
 }
-.chart-summary strong {
-  color: var(--text);
-  font-size: 20px;
-  font-weight: 500;
+.chart-summary dd {
+  margin: 3px 0 0;
+  font: 12px var(--mono);
 }
-.chart-summary small {
-  font:
-    11px "DM Sans",
-    system-ui,
-    sans-serif;
-  color: var(--muted);
+.resident-point {
+  fill: var(--accent);
 }
-.chart-summary span b {
-  color: var(--text);
-  margin-left: 8px;
+.swap-point {
+  fill: var(--host);
+}
+.plot-target {
+  fill: transparent;
+  cursor: crosshair;
 }
 .chart-scroll {
   overflow-x: auto;
@@ -64,7 +68,8 @@
 }
 .memory-chart {
   width: 100%;
-  height: 210px;
+  height: auto;
+  aspect-ratio: 900 / 188;
   display: block;
   padding: 12px 16px 0;
   overflow: visible;
@@ -78,8 +83,8 @@
   stroke-width: 1;
 }
 .budget-line {
-  stroke: var(--control);
-  stroke-dasharray: 4 4;
+  stroke: var(--budget);
+  stroke-dasharray: 2 4;
 }
 .resident-fill {
   fill: var(--accent);
@@ -91,7 +96,7 @@
   fill: none;
 }
 .swap-line {
-  stroke: var(--muted);
+  stroke: var(--host);
   stroke-width: 1.8;
   stroke-dasharray: 6 4;
   fill: none;
@@ -132,11 +137,11 @@
   background: var(--accent);
 }
 .swapped {
-  border-top: 2px dashed var(--muted);
+  border-top: 2px dashed var(--host);
   height: 0;
 }
 .budget {
-  border-top: 1px dashed var(--control);
+  border-top: 1px dotted var(--budget);
   height: 0;
 }
 .scrubber {
@@ -236,6 +241,12 @@
   padding: 0;
   background: transparent;
 }
+.branch-row:focus-visible,
+.branch-row.selected:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
 .branch-row.selected {
   background: var(--accent-soft);
   outline: 1px solid var(--accent);
@@ -246,12 +257,6 @@
   font: 10px var(--mono);
   color: var(--muted);
   text-align: left;
-}
-.branch-name > span {
-  display: inline-block;
-  width: 20px;
-  font-size: 8px;
-  color: var(--muted);
 }
 .branch-track {
   position: relative;
@@ -288,4 +293,10 @@
   text-align: center;
   color: var(--muted);
   font-size: 13px;
+}
+
+@media (min-width: 1120px) {
+  .timeline-scroll {
+    max-height: 182px;
+  }
 }

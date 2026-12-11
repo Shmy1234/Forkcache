@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 test(
@@ -48,10 +49,27 @@ test(
       assert.equal(response.status, 200);
       const dataset = await response.json();
       assert.equal(dataset.evidence, "modeled");
-      assert.ok(dataset.scenarios.length > 0);
+      const bundled = JSON.parse(
+        readFileSync("public/demo/dataset.json", "utf8"),
+      );
+      assert.deepEqual(dataset, bundled);
+      for (const { id, report } of dataset.scenarios) {
+        const response = await fetch(new URL(`demo/${id}-report.json`, url));
+        assert.equal(response.status, 200);
+        assert.deepEqual(await response.json(), report);
+      }
     } finally {
       child.kill();
       await stopped;
     }
   },
 );
+
+test("reports unsupported demo options before starting the server", () => {
+  const result = spawnSync(process.execPath, ["tools/demo.mjs", "--unknown"], {
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /^Demo stopped: Unknown option '--unknown'/);
+});

@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 
 from forkcache.cli import main
-from forkcache.settings import Settings, SettingsError
 from forkcache.trace_format import parse_trace
 
 FAKE = (
@@ -14,16 +13,6 @@ FAKE = (
     "'peak_resident_blocks': 5, 'makespan_us': 1000, 'modeled_goodput_tokens_per_s': 1.0,\n"
     "'recomputed_tokens': 0, 'swap_bytes_total': 0, 'resume_stall_us': 0}))\n"
 )
-
-
-def test_settings_read_the_seed_from_the_environment() -> None:
-    assert Settings.from_env({"RANDOM_SEED": "99"}).random_seed == 99
-    assert Settings.from_env({}).random_seed == 1234
-
-
-def test_settings_reject_a_bad_seed() -> None:
-    with pytest.raises(SettingsError):
-        Settings.from_env({"RANDOM_SEED": "abc"})
 
 
 def test_generate_writes_a_parseable_trace(tmp_path: Path) -> None:
@@ -56,3 +45,90 @@ def test_run_writes_a_report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     report = json.loads(out.read_text(encoding="utf-8"))
     assert report["seeds"] == [1234, 1235]
     assert set(report["policies"]) == {"lru", "prefix", "heuristic", "lifecycle"}
+
+
+def test_bad_environment_returns_config_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("RANDOM_SEED", "1.5")
+    assert main(["generate"]) == 2
+    assert capsys.readouterr().err == "forkcache: RANDOM_SEED must be an integer\n"
+
+
+@pytest.mark.parametrize("agents", ["0", "-1", "many"])
+def test_generate_rejects_invalid_agent_counts(
+    agents: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "trace.txt"
+    with pytest.raises(SystemExit) as result:
+        main(["generate", "--agents", agents, "--out", str(out)])
+    assert result.value.code == 2
+    assert "--agents" in capsys.readouterr().err
+    assert not out.exists()
+
+
+def test_run_rejects_zero_seeds_before_launching_simulator(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "report.json"
+    with pytest.raises(SystemExit) as result:
+        main(
+            [
+                "run",
+                "--simulator",
+                str(tmp_path / "missing"),
+                "--config",
+                str(tmp_path / "cost.conf"),
+                "--seeds",
+                "0",
+                "--out",
+                str(out),
+            ]
+        )
+    assert result.value.code == 2
+    assert "--seeds" in capsys.readouterr().err
+    assert not out.exists()
+
+
+@pytest.mark.parametrize(
+    ("program", "message"),
+    [
+        ("import sys; sys.exit(7)", "simulator exited 7"),
+        ("print('invalid')", "simulator output is not JSON"),
+    ],
+)
+def test_simulator_failure_leaves_existing_report_intact(
+    program: str, message: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = tmp_path / "fake.py"
+    fake.write_text(program, encoding="utf-8")
+    out = tmp_path / "report.json"
+    out.write_text("existing report", encoding="utf-8")
+    assert (
+        main(
+            [
+                "run",
+                "--simulator",
+                sys.executable,
+                str(fake),
+                "--config",
+                str(tmp_path / "cost.conf"),
+                "--seeds",
+                "1",
+                "--agents",
+                "1",
+                "--out",
+                str(out),
+            ]
+        )
+        == 1
+    )
+    assert message in capsys.readouterr().err
+    assert out.read_text(encoding="utf-8") == "existing report"
+
+
+def test_generate_reports_an_unwritable_output_path(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["generate", "--out", str(tmp_path)]) == 1
+    assert capsys.readouterr().err.startswith("forkcache:")

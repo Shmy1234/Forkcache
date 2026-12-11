@@ -56,3 +56,51 @@ def test_decode_lengths_respect_bounds() -> None:
 def test_any_seed_yields_a_valid_trace(seed: int, agents: int) -> None:
     text = make(seed, WorkloadParams(agents=agents))
     assert format_trace(parse_trace(text)) == text
+
+
+@settings(max_examples=30, deadline=None)
+@given(st.integers(-(2**63), 2**64 - 1), st.integers(1, 4), st.booleans())
+def test_fixed_workload_preserves_fork_geometry_and_pause_classes(
+    seed: int, agents: int, short_pause: bool
+) -> None:
+    params = WorkloadParams(
+        agents=agents,
+        branches_min=2,
+        branches_max=2,
+        rounds_min=2,
+        rounds_max=2,
+        fork_delay_min_us=900,
+        fork_delay_max_us=900,
+        branch_extra_min=12,
+        branch_extra_max=12,
+        short_pause_probability=float(short_pause),
+        expected_noise_sigma=0.0,
+    )
+    branches = generate_trace(SplitMix64(seed), params).branches
+    low, high = (
+        (params.short_pause_min_us, params.short_pause_max_us)
+        if short_pause
+        else (params.long_pause_min_us, params.long_pause_max_us)
+    )
+    assert len(branches) == 3 * agents
+    assert [branch.branch_id for branch in branches] == list(range(len(branches)))
+    assert [root.start_us for root in branches[::3]] == sorted(
+        root.start_us for root in branches[::3]
+    )
+    for root, first, second in zip(branches[::3], branches[1::3], branches[2::3], strict=True):
+        assert root.parent_id == -1
+        for child in (first, second):
+            assert child.parent_id == root.branch_id
+            assert child.start_us == root.start_us + 900
+            assert child.fork_tokens == root.prompt_tokens
+            assert child.prompt_tokens == root.prompt_tokens + 12
+            assert tuple(type(step) for step in child.steps) == (
+                Decode,
+                Pause,
+                Decode,
+                Pause,
+                Decode,
+            )
+            for pause in (step for step in child.steps if isinstance(step, Pause)):
+                assert low <= pause.actual_us <= high
+                assert pause.expected_us == pause.actual_us

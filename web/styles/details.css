@@ -101,6 +101,9 @@ td small {
   grid-template-columns: 1fr 1fr;
   gap: 56px;
 }
+.method-grid > div {
+  min-width: 0;
+}
 .method-grid p {
   color: var(--muted);
   font-size: 13px;
@@ -163,4 +166,15 @@ footer > span:first-child {
     opacity: 0.25;
     transform: scaleX(0.6);
   }
+}
+
+.error-banner span,
+.import-status {
+  overflow-wrap: anywhere;
+}
+
+.import-status {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
 }

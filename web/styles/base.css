@@ -14,7 +14,9 @@
   --accent: #a78bfa;
   --accent-ink: #1c1231;
   --accent-soft: #a78bfa12;
-  --green: #91c6aa;
+  --host: #6ed3d2;
+  --budget: #e1b35d;
+  --surface-shadow: #00000023;
   --danger: #ffb4b4;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   background: var(--bg);
@@ -33,7 +35,9 @@
   --accent: #6941bb;
   --accent-ink: #ffffff;
   --accent-soft: #6941bb0c;
-  --green: #32704c;
+  --host: #116a6d;
+  --budget: #88601f;
+  --surface-shadow: #211d2a0c;
   --danger: #a52235;
 }
 * {
@@ -69,7 +73,8 @@ button {
 button:hover {
   background: var(--subtle);
 }
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
   opacity: 0.5;
   cursor: default;
 }

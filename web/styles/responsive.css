@@ -19,9 +19,6 @@
   }
 }
 @media (max-width: 1100px) {
-  .control-caption {
-    display: none;
-  }
   .experiment-controls {
     gap: 16px;
   }
@@ -54,7 +51,6 @@
   .brand {
     font-size: 20px;
   }
-  .version,
   .desktop-only {
     display: none;
   }
@@ -70,13 +66,14 @@
   }
   .experiment-controls {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    padding: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 12px;
   }
   select {
     min-width: 0;
     width: 100%;
+    padding-right: 16px;
   }
   .config-summary {
     max-width: none;
@@ -84,14 +81,14 @@
     margin-left: 0;
   }
   .workspace-heading {
-    margin: 28px 0 22px;
+    margin: 20px 0 16px;
   }
   .stat-grid {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
   .stat-card {
-    padding: 16px;
+    padding: 12px;
   }
   .stat-card strong {
     font-size: 27px;
@@ -115,24 +112,8 @@
     font-size: 8px;
   }
   .chart-summary {
-    padding: 0 16px;
-    align-items: flex-start;
-  }
-  .chart-summary strong {
-    font-size: 17px;
-  }
-  .chart-summary small {
-    display: block;
-    margin-top: 4px;
-  }
-  .chart-summary > span {
-    font-size: 9px;
-    display: grid;
-    gap: 4px;
-    text-align: right;
-  }
-  .chart-summary span b {
-    margin: 0;
+    margin-inline: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .memory-chart {
     min-width: 640px;
@@ -169,11 +150,31 @@
     font-size: 10px;
   }
   .search-label {
-    font-size: 0;
-    gap: 0;
+    align-items: start;
+    flex-direction: column;
+    gap: 4px;
   }
   .search-label input {
     width: 80px;
+  }
+  .comparison table {
+    min-width: 680px;
+  }
+  .comparison th,
+  .comparison td {
+    padding-inline: 12px;
+  }
+  .comparison tbody th {
+    width: 145px;
+  }
+  .comparison thead th:nth-child(2) {
+    min-width: 135px;
+  }
+  .comparison .bar-track {
+    display: none;
+  }
+  .comparison .goodput-cell {
+    padding-right: 0;
   }
   .timeline-axis {
     padding-left: 16px;
@@ -213,20 +214,20 @@
   .app-header {
     height: auto;
     flex-wrap: wrap;
-    padding: 14px 16px;
-    gap: 14px;
+    padding: 10px 16px;
+    gap: 8px;
   }
   .app-header nav {
     width: 100%;
   }
   .app-header nav button {
-    min-height: 40px;
+    min-height: 44px;
     font-size: 12px;
     white-space: nowrap;
     flex: 1;
   }
   .app-header nav button:first-child {
-    flex: 0 0 40px;
+    flex: 0 0 44px;
   }
   .stat-card strong {
     font-size: clamp(21px, 6.5vw, 27px);
@@ -241,7 +242,13 @@
 }
 
 @media (max-width: 360px) {
-  .experiment-controls {
-    grid-template-columns: 1fr;
+  main {
+    padding-inline: 12px;
+  }
+  .app-header {
+    padding-inline: 12px;
+  }
+  .legend {
+    column-gap: 10px;
   }
 }

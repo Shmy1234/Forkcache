@@ -14,6 +14,14 @@ import type { Dataset, Policy } from "./types";
 
 const query = new URLSearchParams(window.location.search);
 const initialPolicy = query.get("policy") as Policy;
+const cursorKeySteps: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowDown: -1,
+  ArrowRight: 1,
+  ArrowUp: 1,
+  PageDown: -10,
+  PageUp: 10,
+};
 
 function Workspace({ dataset }: { dataset: Dataset }) {
   const [scenarioId, setScenarioId] = useState(
@@ -108,29 +116,48 @@ function Workspace({ dataset }: { dataset: Dataset }) {
           </span>
         </div>
         <Tabs.Content value="explore">
-          <MemoryChart run={run} cursor={cursor} />
-          <div className="scrubber">
-            <label htmlFor="time-cursor">Inspect modeled time</label>
-            <input
-              id="time-cursor"
-              type="range"
-              min="0"
-              max="100"
-              step="0.1"
-              value={cursor * 100}
-              aria-valuetext={`${numeric((cursor * run.makespan_us) / 1e6, 2)} seconds modeled`}
-              onChange={(event) => setCursor(Number(event.target.value) / 100)}
+          <div className="trace-panels">
+            <div>
+              <MemoryChart run={run} cursor={cursor} onCursor={setCursor} />
+              <div className="scrubber">
+                <label htmlFor="time-cursor">Inspect modeled time</label>
+                <input
+                  id="time-cursor"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value={cursor * 100}
+                  aria-describedby="scrubber-keys"
+                  onKeyDown={(event) => {
+                    if (!Object.hasOwn(cursorKeySteps, event.key)) return;
+                    event.preventDefault();
+                    const tenths =
+                      Math.round(cursor * 1000) +
+                      cursorKeySteps[event.key] * 10;
+                    setCursor(Math.min(1000, Math.max(0, tenths)) / 1000);
+                  }}
+                  aria-valuetext={`${numeric((cursor * run.makespan_us) / 1e6, 2)} seconds modeled`}
+                  onChange={(event) =>
+                    setCursor(Number(event.target.value) / 100)
+                  }
+                />
+                <span className="sr-only" id="scrubber-keys">
+                  Use arrow keys for one percent, Page Up or Down for ten
+                  percent, and Home or End to jump to the start or end.
+                </span>
+                <output htmlFor="time-cursor">
+                  {numeric((cursor * run.makespan_us) / 1e6, 2)} s
+                </output>
+              </div>
+            </div>
+            <Timeline
+              key={`${scenario.id}-${trace.seed}`}
+              run={run}
+              trace={trace}
+              cursor={cursor}
             />
-            <output htmlFor="time-cursor">
-              {numeric((cursor * run.makespan_us) / 1e6, 2)} s
-            </output>
           </div>
-          <Timeline
-            key={`${scenario.id}-${trace.seed}`}
-            run={run}
-            trace={trace}
-            cursor={cursor}
-          />
           <Comparison
             scenario={scenario}
             policy={actualPolicy}
@@ -154,14 +181,20 @@ function Workspace({ dataset }: { dataset: Dataset }) {
 
 export function App() {
   const [dataset, setDataset] = useState<Dataset | null>(null);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [importError, setImportError] = useState("");
+  const [source, setSource] = useState("");
+  const [importing, setImporting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState(
     query.get("theme") === "light" ? "light" : "dark",
   );
   const fileInput = useRef<HTMLInputElement>(null);
+  const importButton = useRef<HTMLButtonElement>(null);
+  const bundledRequest = useRef<AbortController>(null);
   useEffect(() => {
     const controller = new AbortController();
+    bundledRequest.current = controller;
     fetch(`${import.meta.env.BASE_URL}demo/dataset.json`, {
       signal: controller.signal,
     })
@@ -173,12 +206,13 @@ export function App() {
         return response.json();
       })
       .then((value: unknown) => {
+        if (controller.signal.aborted) return;
         setDataset(readDataset(value));
         setLoading(false);
       })
       .catch((problem: Error) => {
         if (problem.name !== "AbortError") {
-          setError(problem.message);
+          setLoadError(problem.message);
           setLoading(false);
         }
       });
@@ -192,20 +226,28 @@ export function App() {
   }, [theme]);
   async function importFile(file?: File) {
     if (!file) return;
-    setLoading(true);
-    setError("");
+    setImporting(true);
+    setImportError("");
     try {
       if (file.size > 20 * 1024 ** 2)
         throw new Error("Result files must be smaller than 20 MiB.");
-      setDataset(readDataset(JSON.parse(await file.text())));
-    } catch (problem) {
-      setError(
-        problem instanceof Error
-          ? problem.message
-          : "Could not read result file.",
-      );
-    } finally {
+      const value: unknown = JSON.parse(await file.text());
+      const imported = readDataset(value);
+      bundledRequest.current?.abort();
+      setDataset(imported);
+      setSource(file.name);
+      setLoadError("");
       setLoading(false);
+    } catch (problem) {
+      const reason =
+        problem instanceof SyntaxError
+          ? "Choose a valid JSON file exported from Forkcache."
+          : problem instanceof Error
+            ? problem.message
+            : "Could not read result file.";
+      setImportError(`${file.name}: ${reason}`);
+    } finally {
+      setImporting(false);
     }
   }
   return (
@@ -218,7 +260,7 @@ export function App() {
           <span className="brand-mark" aria-hidden="true">
             ⋔
           </span>
-          forkcache<span className="version">v1 / lab</span>
+          forkcache
         </a>
         <nav aria-label="Result actions">
           <button
@@ -232,10 +274,13 @@ export function App() {
             </span>
           </button>
           <button
-            disabled={loading && dataset !== null}
-            onClick={() => fileInput.current?.click()}
+            ref={importButton}
+            aria-disabled={importing || undefined}
+            onClick={() => {
+              if (!importing) fileInput.current?.click();
+            }}
           >
-            {loading && dataset ? "Reading JSON..." : "Import JSON"}
+            {importing ? "Reading JSON..." : "Import JSON"}
           </button>
           <button
             className="primary-button"
@@ -250,6 +295,7 @@ export function App() {
             accept=".json,application/json"
             aria-label="Import result file"
             className="sr-only"
+            tabIndex={-1}
             onChange={(event) => {
               void importFile(event.target.files?.[0]);
               event.target.value = "";
@@ -257,23 +303,37 @@ export function App() {
           />
         </nav>
       </header>
-      <main id="main" aria-busy={loading}>
-        {error && (
+      <main id="main" aria-busy={loading || importing}>
+        {importError && (
           <div className="error-banner" role="alert">
-            <strong>Could not load results.</strong>
-            <span>{error}</span>
+            <strong>Could not import results.</strong>
+            <span>{importError}</span>
             <button
               onClick={() => {
-                setError("");
-                if (!dataset) window.location.reload();
+                setImportError("");
+                importButton.current?.focus();
               }}
             >
-              {dataset ? "Dismiss" : "Retry"}
+              Dismiss
             </button>
           </div>
         )}
+        {loadError && (
+          <div className="error-banner" role="alert">
+            <strong>Could not load results.</strong>
+            <span>{loadError}</span>
+            <button onClick={() => window.location.reload()}>Retry</button>
+          </div>
+        )}
+        <div className={source ? "import-status" : "sr-only"} role="status">
+          {source && `Imported ${source}`}
+        </div>
         {loading && !dataset ? (
-          <div className="state-panel" role="status">
+          <div
+            className="state-panel"
+            role="status"
+            aria-label="Loading results"
+          >
             <div className="loading-line" />
             <span className="eyebrow">LOADING EXPERIMENT</span>
             <h1>Reading simulator outputs…</h1>
@@ -292,6 +352,7 @@ export function App() {
             </p>
             <button
               className="primary-button"
+              disabled={importing}
               onClick={() => fileInput.current?.click()}
             >
               Import results

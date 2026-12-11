@@ -1,10 +1,10 @@
 .app-header {
-  height: 76px;
+  height: 64px;
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 max(28px, calc((100vw - 1344px) / 2));
+  padding: 0 max(28px, calc((100vw - 1288px) / 2));
   gap: 16px;
   background: var(--surface);
 }
@@ -29,15 +29,6 @@
   border-radius: 7px;
   font-size: 29px;
   font-weight: 500;
-}
-.version {
-  margin-left: 6px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0;
-  border-left: 1px solid var(--line);
-  padding-left: 16px;
 }
 nav {
   display: flex;
@@ -69,24 +60,10 @@ main {
   display: flex;
   gap: 24px;
   align-items: center;
-  padding: 18px 20px;
+  padding: 13px 18px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
-}
-.control-caption {
-  color: var(--muted);
-  font: 10px var(--mono);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  white-space: nowrap;
-}
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green);
 }
 .experiment-controls label {
   font-size: 11px;
@@ -113,7 +90,7 @@ select {
   color: var(--text);
 }
 .workspace-heading {
-  margin: 38px 0 28px;
+  margin: 26px 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -165,7 +142,7 @@ select {
   gap: 12px;
 }
 .stat-card {
-  padding: 20px;
+  padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -177,14 +154,11 @@ select {
   display: flex;
   justify-content: space-between;
 }
-.info-mark {
-  color: var(--muted);
-}
 .stat-card strong {
   display: block;
   font: 500 clamp(22px, 2.6vw, 34px) var(--mono);
   letter-spacing: -1px;
-  margin: 14px 0 6px;
+  margin: 9px 0 4px;
   font-variant-numeric: tabular-nums;
 }
 .stat-card small {
@@ -192,7 +166,7 @@ select {
   font-size: 11px;
 }
 .primary-stat {
-  background: var(--accent-soft);
+  background: linear-gradient(140deg, var(--accent-soft), var(--surface));
   border-color: var(--accent);
 }
 .primary-stat strong {
@@ -202,7 +176,7 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 28px 0 20px;
+  margin: 16px 0;
   border-bottom: 1px solid var(--line);
 }
 .view-tabs {
@@ -227,4 +201,17 @@ select {
 }
 .run-context {
   font: 11px var(--mono);
+}
+
+.trace-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 1120px) {
+  .trace-panels {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
 }

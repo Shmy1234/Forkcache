@@ -36,12 +36,7 @@ export function StatCards({ run }: { run: Run }) {
           key={label}
           title={hint}
         >
-          <span>
-            {label}
-            <span className="info-mark" aria-hidden="true">
-              ↗
-            </span>
-          </span>
+          <span>{label}</span>
           <strong>{value}</strong>
           <small>{unit}</small>
         </section>
@@ -103,10 +98,6 @@ export function ExperimentControls(props: {
 }) {
   return (
     <section className="experiment-controls" aria-label="Experiment settings">
-      <div className="control-caption">
-        <span className="status-dot" />
-        <span>LOCAL EXPERIMENT</span>
-      </div>
       <label>
         Workload
         <select
