@@ -316,6 +316,9 @@ test("keeps imported results when the bundled request is still pending", async (
   await page.route("**/demo/dataset.json", async (route) => {
     await route.request().response();
   });
+  const cancelled = page.waitForEvent("requestfailed", (request) =>
+    request.url().endsWith("/demo/dataset.json"),
+  );
   await page.goto("/");
   await expect(
     page.getByRole("status", { name: "Loading results" }),
@@ -327,10 +330,58 @@ test("keeps imported results when the bundled request is still pending", async (
     buffer: Buffer.from(JSON.stringify(imported)),
   });
   await expect(page.getByText("Imported early.json")).toBeVisible();
+  await cancelled;
   await expect(
     page.getByRole("status", { name: "Loading results" }),
   ).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Workload" })).toHaveValue(
     imported.scenarios[0].id,
   );
+});
+
+for (const scenario of dataset.scenarios) {
+  test(`round-trips every policy in ${scenario.name}`, async ({ page }) => {
+    const trace = scenario.traces.at(-1)!;
+    await page.goto(
+      `/?workload=${scenario.id}&seed=${trace.seed}&theme=light&cursor=62.5`,
+    );
+    const select = page.getByLabel("Retention policy");
+    const goodput = page.locator(".primary-stat strong");
+    for (const [policy, run] of Object.entries(trace.results)) {
+      await select.selectOption(policy);
+      await expect(goodput).toHaveText(
+        numeric(run.modeled_goodput_tokens_per_s),
+      );
+      await expect(page).toHaveURL(new RegExp(`policy=${policy}`));
+      await page.reload();
+      await expect(select).toHaveValue(policy);
+      await expect(
+        page.getByRole("combobox", { name: "Workload", exact: true }),
+      ).toHaveValue(scenario.id);
+      await expect(page.getByLabel("Trace seed")).toHaveValue(
+        String(trace.seed),
+      );
+      await expect(page.getByRole("slider")).toHaveValue("62.5");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    }
+  });
+}
+
+test("canonicalizes invalid link parameters without dropping the hash", async ({
+  page,
+}) => {
+  await page.goto(
+    "/?workload=unknown&policy=constructor&seed=NaN&cursor=999&theme=sepia&view=unknown#main",
+  );
+  await expect(page.getByRole("slider")).toHaveValue("100");
+  const url = new URL(page.url());
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    workload: "pressure",
+    policy: "lifecycle",
+    seed: "1234",
+    cursor: "100.0",
+    theme: "dark",
+    view: "explore",
+  });
+  expect(url.hash).toBe("#main");
 });
