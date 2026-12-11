@@ -294,3 +294,9 @@
   color: var(--muted);
   font-size: 13px;
 }
+
+@media (min-width: 1120px) {
+  .timeline-scroll {
+    max-height: 182px;
+  }
+}

@@ -98,10 +98,6 @@ export function ExperimentControls(props: {
 }) {
   return (
     <section className="experiment-controls" aria-label="Experiment settings">
-      <div className="control-caption">
-        <span className="status-dot" />
-        <span>LOCAL EXPERIMENT</span>
-      </div>
       <label>
         Workload
         <select

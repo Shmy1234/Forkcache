@@ -242,7 +242,7 @@ export function Timeline({
           <input
             aria-label="Find branch"
             type="search"
-            placeholder="e.g. 12"
+            placeholder="ID"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           />

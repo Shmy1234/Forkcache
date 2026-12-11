@@ -260,7 +260,7 @@ export function App() {
           <span className="brand-mark" aria-hidden="true">
             ⋔
           </span>
-          forkcache<span className="version">v1 / lab</span>
+          forkcache
         </a>
         <nav aria-label="Result actions">
           <button

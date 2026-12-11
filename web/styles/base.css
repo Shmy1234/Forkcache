@@ -17,7 +17,6 @@
   --host: #6ed3d2;
   --budget: #e1b35d;
   --surface-shadow: #00000023;
-  --green: #91c6aa;
   --danger: #ffb4b4;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   background: var(--bg);
@@ -39,7 +38,6 @@
   --host: #116a6d;
   --budget: #88601f;
   --surface-shadow: #211d2a0c;
-  --green: #32704c;
   --danger: #a52235;
 }
 * {

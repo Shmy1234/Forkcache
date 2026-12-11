@@ -4,7 +4,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 max(28px, calc((100vw - 1344px) / 2));
+  padding: 0 max(28px, calc((100vw - 1288px) / 2));
   gap: 16px;
   background: var(--surface);
 }
@@ -29,15 +29,6 @@
   border-radius: 7px;
   font-size: 29px;
   font-weight: 500;
-}
-.version {
-  margin-left: 6px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0;
-  border-left: 1px solid var(--line);
-  padding-left: 16px;
 }
 nav {
   display: flex;
@@ -73,20 +64,6 @@ main {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
-}
-.control-caption {
-  color: var(--muted);
-  font: 10px var(--mono);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  white-space: nowrap;
-}
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green);
 }
 .experiment-controls label {
   font-size: 11px;
