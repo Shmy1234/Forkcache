@@ -48,3 +48,27 @@ def test_t_critical_uses_table_then_conservative_neighbour_then_normal() -> None
     assert t_critical(9) == 2.262
     assert t_critical(22) == 2.086
     assert t_critical(500) == 1.96
+
+
+def test_paired_interval_uses_within_seed_differences() -> None:
+    baseline = [100.0, 1_000.0, 100_000.0]
+    subject = [98.0, 1_001.0, 100_004.0]
+    summary = summarize(paired_differences(subject, baseline))
+    assert summary.count == 3
+    assert summary.mean == 1.0
+    assert summary.stdev == 3.0
+    assert summary.ci95_half_width == pytest.approx(4.303 * 3 / math.sqrt(3))
+
+
+@given(st.lists(st.tuples(st.integers(-(10**8), 10**8), st.integers(-100, 100)), min_size=2))
+def test_paired_interval_is_invariant_to_shared_seed_effects(
+    pairs: list[tuple[int, int]],
+) -> None:
+    baseline = [float(seed_effect) for seed_effect, _ in pairs]
+    subject = [float(seed_effect + delta) for seed_effect, delta in pairs]
+    expected = summarize([float(delta) for _, delta in pairs])
+    forward = summarize(paired_differences(subject, baseline))
+    reverse = summarize(paired_differences(baseline, subject))
+    assert forward == expected
+    assert reverse.mean == -forward.mean
+    assert reverse.ci95_half_width == forward.ci95_half_width
