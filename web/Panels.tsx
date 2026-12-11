@@ -36,12 +36,7 @@ export function StatCards({ run }: { run: Run }) {
           key={label}
           title={hint}
         >
-          <span>
-            {label}
-            <span className="info-mark" aria-hidden="true">
-              ↗
-            </span>
-          </span>
+          <span>{label}</span>
           <strong>{value}</strong>
           <small>{unit}</small>
         </section>

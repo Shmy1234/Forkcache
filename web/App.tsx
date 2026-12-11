@@ -108,29 +108,35 @@ function Workspace({ dataset }: { dataset: Dataset }) {
           </span>
         </div>
         <Tabs.Content value="explore">
-          <MemoryChart run={run} cursor={cursor} />
-          <div className="scrubber">
-            <label htmlFor="time-cursor">Inspect modeled time</label>
-            <input
-              id="time-cursor"
-              type="range"
-              min="0"
-              max="100"
-              step="0.1"
-              value={cursor * 100}
-              aria-valuetext={`${numeric((cursor * run.makespan_us) / 1e6, 2)} seconds modeled`}
-              onChange={(event) => setCursor(Number(event.target.value) / 100)}
+          <div className="trace-panels">
+            <div>
+              <MemoryChart run={run} cursor={cursor} />
+              <div className="scrubber">
+                <label htmlFor="time-cursor">Inspect modeled time</label>
+                <input
+                  id="time-cursor"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value={cursor * 100}
+                  aria-valuetext={`${numeric((cursor * run.makespan_us) / 1e6, 2)} seconds modeled`}
+                  onChange={(event) =>
+                    setCursor(Number(event.target.value) / 100)
+                  }
+                />
+                <output htmlFor="time-cursor">
+                  {numeric((cursor * run.makespan_us) / 1e6, 2)} s
+                </output>
+              </div>
+            </div>
+            <Timeline
+              key={`${scenario.id}-${trace.seed}`}
+              run={run}
+              trace={trace}
+              cursor={cursor}
             />
-            <output htmlFor="time-cursor">
-              {numeric((cursor * run.makespan_us) / 1e6, 2)} s
-            </output>
           </div>
-          <Timeline
-            key={`${scenario.id}-${trace.seed}`}
-            run={run}
-            trace={trace}
-            cursor={cursor}
-          />
           <Comparison
             scenario={scenario}
             policy={actualPolicy}
