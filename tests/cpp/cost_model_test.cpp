@@ -28,6 +28,16 @@ TEST(CostConfigTest, RejectsMissingUnknownAndMalformedInput) {
   EXPECT_FALSE(parse_cost_config("layers=abc\n").has_value());
 }
 
+TEST(CostConfigTest, RejectsNonFiniteFractionalDimensionsAndTrailingGarbage) {
+  for (const char* value : {"nan", "inf", "0.5", "16junk", "2147483648"}) {
+    std::string text = kConfigText;
+    text.replace(text.find("block_tokens=16"), std::string("block_tokens=16").size(),
+                 std::string("block_tokens=") + value);
+    EXPECT_FALSE(parse_cost_config(text)) << value;
+  }
+  EXPECT_FALSE(parse_cost_config(kConfigText + "layers=32\n"));
+}
+
 TEST(CostModelTest, KvBytesFollowModelShape) {
   CostModel model(parse_cost_config(kConfigText).value());
   EXPECT_EQ(model.kv_bytes_per_token(), 2 * 32 * 8 * 128 * 2);

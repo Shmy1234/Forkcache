@@ -3,7 +3,9 @@
 #include <cmath>
 #include <exception>
 #include <iterator>
+#include <limits>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 
@@ -27,7 +29,16 @@ Expected<std::map<std::string, double>> parse_key_values(std::string_view text) 
       return Error{"config line " + std::to_string(number) + ": expected key=value"};
     }
     try {
-      values[line.substr(0, equals)] = std::stod(line.substr(equals + 1));
+      const std::string value_text = line.substr(equals + 1);
+      std::size_t consumed = 0;
+      const double value = std::stod(value_text, &consumed);
+      if (!std::isfinite(value) || value_text.find_first_not_of(" \t\r", consumed) !=
+                                       std::string::npos) {
+        return Error{"config line " + std::to_string(number) + ": invalid finite number"};
+      }
+      if (!values.emplace(line.substr(0, equals), value).second) {
+        return Error{"config line " + std::to_string(number) + ": duplicate key"};
+      }
     } catch (const std::exception&) {
       return Error{"config line " + std::to_string(number) + ": value is not a number"};
     }
@@ -35,9 +46,35 @@ Expected<std::map<std::string, double>> parse_key_values(std::string_view text) 
   return values;
 }
 
+std::optional<Error> validate_dimensions(const std::map<std::string, double>& values) {
+  long double block_bytes = 2;
+  for (const char* key : {"layers", "kv_heads", "head_dim", "dtype_bytes", "block_tokens"}) {
+    const double value = values.at(key);
+    if (std::floor(value) != value || value > std::numeric_limits<std::int32_t>::max()) {
+      return Error{std::string("config needs an integer dimension: ") + key};
+    }
+    block_bytes *= value;
+  }
+  if (block_bytes > std::numeric_limits<std::int64_t>::max()) {
+    return Error{"config block size exceeds integer range"};
+  }
+  for (const char* key : {"kv_budget_mib", "host_swap_mib"}) {
+    if (values.at(key) >= static_cast<double>(std::numeric_limits<std::int64_t>::max()) /
+                              static_cast<double>(kBytesPerMib)) {
+      return Error{"config memory size exceeds integer range"};
+    }
+  }
+  if (values.at("gpu_mfu") > 1.0) {
+    return Error{"config gpu_mfu must be at most one"};
+  }
+  return std::nullopt;
+}
+
 std::int32_t as_int(double value) { return static_cast<std::int32_t>(value); }
 
-std::int64_t mib_to_bytes(double mib) { return static_cast<std::int64_t>(mib) * kBytesPerMib; }
+std::int64_t mib_to_bytes(double mib) {
+  return static_cast<std::int64_t>(mib * static_cast<double>(kBytesPerMib));
+}
 
 }
 
@@ -61,6 +98,9 @@ Expected<CostConfig> parse_cost_config(std::string_view text) {
   }
   if (values.size() != std::size(required)) {
     return Error{"config has an unknown key"};
+  }
+  if (auto problem = validate_dimensions(values)) {
+    return *problem;
   }
   CostConfig config;
   config.layers = as_int(values["layers"]);

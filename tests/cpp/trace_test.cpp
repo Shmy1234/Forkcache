@@ -25,6 +25,10 @@ TEST(TraceParseTest, ParsesBranchesAndSteps) {
   EXPECT_EQ(trace.branches[1].fork_tokens, 64);
 }
 
+TEST(TraceParseTest, AcceptsWindowsLineEndings) {
+  EXPECT_TRUE(parse_trace("forkcache-trace 1\r\nbranch 0 0 -1 0 16\r\ndecode 1\r\n"));
+}
+
 TEST(TraceParseTest, RejectsMalformedTraces) {
   const std::string head = "forkcache-trace 1\n";
   EXPECT_FALSE(parse_trace("").has_value());
