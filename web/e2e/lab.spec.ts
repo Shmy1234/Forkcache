@@ -336,3 +336,41 @@ test("canonicalizes invalid link parameters without dropping the hash", async ({
   });
   expect(url.hash).toBe("#main");
 });
+
+test("keeps the modeled sample and selected branch synchronized with keyboard scrubbing", async ({
+  page,
+}) => {
+  const trace = dataset.scenarios[0].traces[0];
+  const run = trace.results.lifecycle!;
+  const branchPhase = run.phases.find(
+    (phase) =>
+      phase.state === "pause" &&
+      phase.end_us - phase.start_us > run.makespan_us / 1000,
+  )!;
+  const percent =
+    Math.round(
+      ((branchPhase.start_us + branchPhase.end_us) / 2 / run.makespan_us) *
+        1000,
+    ) / 10;
+  await page.goto(`/?cursor=${percent}`);
+  const branch = page.getByRole("button", {
+    name: `Inspect branch ${branchPhase.branch}`,
+    exact: true,
+  });
+  await branch.press("Enter");
+  await expect(branch).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/Tool wait at cursor/)).toBeVisible();
+  const slider = page.getByRole("slider", { name: "Inspect modeled time" });
+  await slider.press("End");
+  const lastPoint = run.memory.at(-1)!;
+  await expect(
+    page.getByText(
+      `Sample at ${numeric(lastPoint.time_us / 1e6, 2)} s · ${numeric(lastPoint.dropped_blocks, 0)} dropped KV blocks`,
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("No recorded phase at the time cursor."),
+  ).toBeVisible();
+  await slider.press("Home");
+  await expect(slider).toHaveValue("0");
+});
