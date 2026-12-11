@@ -5,14 +5,14 @@ import { parseArgs } from "node:util";
 import { run } from "./process.mjs";
 
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
-const { values } = parseArgs({
-  options: {
-    "no-open": { type: "boolean" },
-    bundled: { type: "boolean" },
-    python: { type: "string" },
-  },
-});
 try {
+  const { values } = parseArgs({
+    options: {
+      "no-open": { type: "boolean" },
+      bundled: { type: "boolean" },
+      python: { type: "string" },
+    },
+  });
   if (!existsSync("node_modules/vite")) {
     run(process.platform === "win32" ? "npm.cmd" : "npm", ["ci"], {
       stdio: "inherit",
