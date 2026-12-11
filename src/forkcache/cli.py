@@ -8,9 +8,17 @@ from pathlib import Path
 from forkcache.experiment import run_experiment
 from forkcache.generator import WorkloadParams, generate_trace
 from forkcache.rng import SplitMix64
-from forkcache.settings import Settings
+from forkcache.settings import Settings, SettingsError
+from forkcache.simulator import SimulatorError
 from forkcache.simulator_process import SubprocessSimulator
 from forkcache.trace_format import format_trace
+
+
+def positive_count(value: str) -> int:
+    count = int(value)
+    if count <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return count
 
 
 def build_parser(default_seed: int) -> argparse.ArgumentParser:
@@ -18,30 +26,43 @@ def build_parser(default_seed: int) -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     generate = commands.add_parser("generate", help="write a seeded trace")
     generate.add_argument("--seed", type=int, default=default_seed)
-    generate.add_argument("--agents", type=int, default=WorkloadParams().agents)
+    generate.add_argument("--agents", type=positive_count, default=WorkloadParams().agents)
     generate.add_argument("--out", type=Path, required=True)
     run = commands.add_parser("run", help="compare policies over seeds")
     run.add_argument("--simulator", nargs="+", required=True)
     run.add_argument("--config", type=Path, required=True)
-    run.add_argument("--seeds", type=int, default=10)
+    run.add_argument("--seeds", type=positive_count, default=10)
     run.add_argument("--seed-base", type=int, default=default_seed)
-    run.add_argument("--agents", type=int, default=WorkloadParams().agents)
+    run.add_argument("--agents", type=positive_count, default=WorkloadParams().agents)
     run.add_argument("--out", type=Path, required=True)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    settings = Settings.from_env(os.environ)
+    try:
+        settings = Settings.from_env(os.environ)
+    except SettingsError as problem:
+        print(f"forkcache: {problem}", file=sys.stderr)
+        return 2
     args = build_parser(settings.random_seed).parse_args(argv)
+    try:
+        write_results(args)
+    except (OSError, SimulatorError) as problem:
+        print(f"forkcache: {problem}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def write_results(args: argparse.Namespace) -> None:
+    params = WorkloadParams(agents=args.agents)
     if args.command == "generate":
-        trace = generate_trace(SplitMix64(args.seed), WorkloadParams(agents=args.agents))
+        trace = generate_trace(SplitMix64(args.seed), params)
         args.out.write_text(format_trace(trace), encoding="utf-8")
-        return 0
+        return
     simulator = SubprocessSimulator(args.simulator, args.config)
     seeds = [args.seed_base + offset for offset in range(args.seeds)]
-    report = run_experiment(simulator, WorkloadParams(agents=args.agents), seeds)
+    report = run_experiment(simulator, params, seeds)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    return 0
 
 
 if __name__ == "__main__":
