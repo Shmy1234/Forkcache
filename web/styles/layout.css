@@ -189,7 +189,7 @@ select {
   font-size: 11px;
 }
 .primary-stat {
-  background: var(--accent-soft);
+  background: linear-gradient(140deg, var(--accent-soft), var(--surface));
   border-color: var(--accent);
 }
 .primary-stat strong {

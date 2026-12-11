@@ -130,11 +130,11 @@ export function MemoryChart({ run, cursor }: { run: Run; cursor: number }) {
       <div className="legend">
         <span>
           <i className="swatch resident" />
-          Resident
+          Device resident
         </span>
         <span>
           <i className="swatch swapped" />
-          Swapped (dashed)
+          Host swapped
         </span>
         <span>
           <i className="swatch budget" />

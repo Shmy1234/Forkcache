@@ -14,6 +14,9 @@
   --accent: #a78bfa;
   --accent-ink: #1c1231;
   --accent-soft: #a78bfa12;
+  --host: #6ed3d2;
+  --budget: #e1b35d;
+  --surface-shadow: #00000023;
   --green: #91c6aa;
   --danger: #ffb4b4;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -33,6 +36,9 @@
   --accent: #6941bb;
   --accent-ink: #ffffff;
   --accent-soft: #6941bb0c;
+  --host: #116a6d;
+  --budget: #88601f;
+  --surface-shadow: #211d2a0c;
   --green: #32704c;
   --danger: #a52235;
 }
