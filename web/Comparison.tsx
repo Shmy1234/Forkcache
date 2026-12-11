@@ -33,11 +33,11 @@ export function Comparison({
     <section className="panel comparison" aria-labelledby="comparison-heading">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">PAIRED EXPERIMENT</span>
-          <h2 id="comparison-heading">Same workload. Different decisions.</h2>
+          <h2 id="comparison-heading">Policy comparison</h2>
+          <p>Every policy uses the same workload and seeds.</p>
         </div>
         <span className="tag">
-          {scenario.report.seeds.length} SEEDS / 95% CI
+          Modeled · {scenario.report.seeds.length} seeds · 95% CI
         </span>
       </div>
       <div
@@ -76,15 +76,14 @@ export function Comparison({
                       }
                     />
                     {policyNames[name]}
-                    {name === "lifecycle" && (
-                      <span className="mini-tag">SUBJECT</span>
-                    )}
                   </button>
                 </th>
                 <td>
                   <div className="goodput-cell">
-                    <Interval value={metrics.modeled_goodput_tokens_per_s} />
-                    <div className="bar-track">
+                    <div>
+                      <Interval value={metrics.modeled_goodput_tokens_per_s} />
+                    </div>
+                    <div className="bar-track" aria-hidden="true">
                       <i
                         className={name === "lifecycle" ? "accent" : ""}
                         style={{

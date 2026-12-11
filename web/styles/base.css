@@ -1,95 +1,144 @@
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/plex-sans.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/plex-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-synthesis: none;
   font-variant-numeric: tabular-nums;
-  --bg: #101014;
-  --surface: #18181e;
-  --raised: #202027;
-  --subtle: #26262f;
-  --line: #34343f;
-  --control: #666674;
-  --text: #f1f0f5;
-  --muted: #afadb9;
-  --accent: #a78bfa;
-  --accent-ink: #1c1231;
-  --accent-soft: #a78bfa12;
-  --host: #6ed3d2;
-  --budget: #e1b35d;
-  --surface-shadow: #00000023;
-  --danger: #ffb4b4;
+  --canvas: #10151d;
+  --surface: #171f2a;
+  --surface-raised: #1e2937;
+  --surface-inset: #111923;
+  --text: #edf4fa;
+  --text-secondary: #c5d1df;
+  --text-muted: #a0b2c5;
+  --border: #334355;
+  --border-strong: #6d8198;
+  --brand: #62c7de;
+  --on-brand: #10212a;
+  --brand-hover: #8ad9e9;
+  --selection: #203845;
+  --focus-ring: #aeeafd;
+  --chart-resident: #62c7de;
+  --chart-swap: #ecad64;
+  --chart-budget: #b2a0f5;
+  --chart-cursor: #f0f6fc;
+  --danger: #ffb3ba;
+  --warning: #f0b66f;
+  --danger-surface: #351e29;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
-  background: var(--bg);
+  --gutter: clamp(20px, 4vw, 48px);
+  --shell-width: 1280px;
+  --panel-gap: 24px;
+  --radius: 8px;
+  background: var(--canvas);
   color: var(--text);
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f4f8;
-  --surface: #ffffff;
-  --raised: #f4f3f7;
-  --subtle: #ecebf1;
-  --line: #d9d6e1;
-  --control: #817d8e;
-  --text: #211d2a;
-  --muted: #625c6f;
-  --accent: #6941bb;
-  --accent-ink: #ffffff;
-  --accent-soft: #6941bb0c;
-  --host: #116a6d;
-  --budget: #88601f;
-  --surface-shadow: #211d2a0c;
-  --danger: #a52235;
+  --canvas: #f3f1eb;
+  --surface: #fffefa;
+  --surface-raised: #eeede7;
+  --surface-inset: #f7f6f1;
+  --text: #17252e;
+  --text-secondary: #3e505e;
+  --text-muted: #536474;
+  --border: #cdd2cf;
+  --border-strong: #71838a;
+  --brand: #096579;
+  --on-brand: #ffffff;
+  --brand-hover: #075267;
+  --selection: #dcecf0;
+  --focus-ring: #08586e;
+  --chart-resident: #096579;
+  --chart-swap: #905213;
+  --chart-budget: #60469e;
+  --chart-cursor: #1d3544;
+  --danger: #9e293e;
+  --warning: #804612;
+  --danger-surface: #fff0ef;
+}
+@supports (color: oklch(60% 0.1 210)) {
+  :root {
+    --brand: oklch(77.78% 0.0993 214.7);
+    --on-brand: oklch(23.74% 0.0286 232.88);
+    --brand-hover: oklch(83.99% 0.0806 211.86);
+    --selection: oklch(32.7% 0.0378 233.29);
+    --focus-ring: oklch(90.26% 0.0659 219.37);
+    --chart-resident: oklch(77.78% 0.0993 214.7);
+    --chart-swap: oklch(79.21% 0.1166 68.83);
+    --chart-budget: oklch(75.36% 0.1213 292.98);
+    --chart-cursor: oklch(97.03% 0.0103 247.93);
+  }
+  :root[data-theme="light"] {
+    --brand: oklch(46.87% 0.0819 218.23);
+    --on-brand: oklch(100% 0 89.88);
+    --brand-hover: oklch(40.8% 0.0737 223.5);
+    --selection: oklch(93.23% 0.0179 214.38);
+    --focus-ring: oklch(42.81% 0.0771 223.15);
+    --chart-resident: oklch(46.87% 0.0819 218.23);
+    --chart-swap: oklch(50.13% 0.1093 59.69);
+    --chart-budget: oklch(46.7% 0.1374 294.05);
+    --chart-cursor: oklch(31.64% 0.0403 237.36);
+  }
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  min-width: 320px;
 }
 button,
 input,
 select {
   font: inherit;
+  color: var(--text);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  min-height: 40px;
 }
 button,
 select {
   cursor: pointer;
 }
-button,
-select,
-input {
-  color: var(--text);
-  background: var(--raised);
-  border: 1px solid var(--control);
-  border-radius: 6px;
-  min-height: 36px;
-}
 button {
-  padding: 7px 12px;
-  font-size: 13px;
+  padding: 8px 12px;
+  font-size: 14px;
   font-weight: 550;
+  transition:
+    background-color 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-button:hover {
-  background: var(--subtle);
+button:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--surface-raised);
+}
+button:active:not(:disabled, [aria-disabled="true"]) {
+  transform: scale(0.98);
 }
 button:disabled,
 button[aria-disabled="true"] {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: default;
 }
-button,
-a,
-input,
-select {
-  -webkit-tap-highlight-color: transparent;
-}
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 a {
-  color: var(--accent);
+  color: var(--brand);
 }
 strong,
 b {
@@ -102,38 +151,39 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(30px, 3.5vw, 42px);
-  font-weight: 550;
-  line-height: 1.15;
-  letter-spacing: -1.4px;
+  font-size: clamp(32px, 4.5vw, 52px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 h2 {
-  font-size: 18px;
-  font-weight: 550;
-  letter-spacing: -0.4px;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 h3 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   margin: 24px 0 8px;
 }
 code,
 pre {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 code {
   padding: 2px 5px;
   border-radius: 4px;
-  background: var(--subtle);
+  background: var(--surface-raised);
 }
 pre {
-  padding: 20px;
-  background: var(--raised);
-  border: 1px solid var(--line);
+  padding: 16px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
   border-radius: 6px;
   overflow-x: auto;
-  line-height: 1.9;
+  line-height: 1.7;
 }
 .sr-only {
   position: absolute;
@@ -148,12 +198,12 @@ pre {
 }
 .skip-link {
   position: fixed;
-  top: -60px;
-  left: 16px;
+  inset: 12px auto auto var(--gutter);
+  translate: 0 -150%;
   z-index: 10;
   padding: 12px;
   background: var(--surface);
 }
 .skip-link:focus {
-  top: 12px;
+  translate: 0;
 }

@@ -29,9 +29,9 @@ export function StatCards({ run }: { run: Run }) {
     ],
   ];
   return (
-    <div className="stat-grid">
+    <section className="stat-grid" aria-label="Modeled run metrics">
       {cards.map(([label, value, unit, hint], index) => (
-        <section
+        <div
           className={`stat-card ${index === 0 ? "primary-stat" : ""}`}
           key={label}
           title={hint}
@@ -39,16 +39,15 @@ export function StatCards({ run }: { run: Run }) {
           <span>{label}</span>
           <strong>{value}</strong>
           <small>{unit}</small>
-        </section>
+        </div>
       ))}
-    </div>
+    </section>
   );
 }
 
 export function Methodology({ scenario }: { scenario: Scenario }) {
   return (
     <section className="panel methodology">
-      <span className="eyebrow">READ THE MODEL</span>
       <h2>Evidence, with its boundaries.</h2>
       <div className="method-grid">
         <div>
@@ -77,9 +76,8 @@ export function Methodology({ scenario }: { scenario: Scenario }) {
           <h3>Cost-model inputs</h3>
           <pre className="config-code">{scenario.config_text}</pre>
           <p>
-            These are assumptions for an 8B-class model and an A100-class
-            device, not device measurements. A confidence interval describes
-            seed variability, not model accuracy.
+            These assumptions describe an 8B-class model and an A100-class
+            device. The confidence interval describes variability across seeds.
           </p>
         </div>
       </div>

@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const layouts = [
   { theme: "dark", width: 1440, height: 1050, image: "dashboard" },
-  { theme: "light", width: 1280, height: 960, image: "dashboard-light" },
+  { theme: "light", width: 1440, height: 1050, image: "dashboard-light" },
   { theme: "dark", width: 375, height: 812, image: "dashboard-mobile" },
   { theme: "light", width: 375, height: 812 },
   { theme: "dark", width: 320, height: 740 },
@@ -50,3 +50,32 @@ for (const { theme, width, height, image } of layouts) {
     await audit(page, "Model & evidence");
   });
 }
+
+test("honors system theme and suppresses the loading animation with reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/demo/dataset.json", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".loading-line")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  release();
+  await expect(
+    page.getByRole("heading", { name: "Memory over time" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Switch to dark theme" })
+    .press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page).toHaveURL(/theme=dark/);
+});
