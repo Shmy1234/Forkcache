@@ -2,36 +2,33 @@
 
 ## Current state
 
-Forkcache v4 is committed on `agent/v4-polish`, based on `origin/main` at `1ac3fa1`.
+Forkcache design v5 is on branch `design/v5`, based on `origin/main` at `1c5a97a`.
 No protected paths changed.
 
-- Branch transition replay: a recorded moment from the simulator, picked from the exported
-  memory samples where a positive-duration prefill starts under memory pressure. On Memory
-  pressure, seed 1234, branch 9 starts prefill at 43.08 s modeled; resident occupancy rises
-  from 748 to 768 of 768 blocks and 8 blocks are dropped (LRU, prefix, lifecycle) or swapped
-  (cost heuristic). Play, Pause, Step and Reset move through exact samples, drive the chart
-  cursor and branch tracks, and store the step in the URL as `time_us`. Playback stops when
-  the scene leaves the viewport or the tab is hidden; reduced motion keeps Step and Reset.
-  Choreography: `docs/design/motion.md`.
-- Browser tests run against a free preview port with the local Chrome channel.
-- `docs/video-notes.md` lists the demo command, click path, and modeled numbers with sources.
-- `.plans/desktop-feasibility.md` records the decision not to add a desktop shell.
-- `npm run demo:data` regenerated the bundled dataset byte for byte (SHA-256
-  `75478D3A34ABA8D58DABCEE59F48A8D1778E1535CA498865AAD582C1FF1E2847`); README results unchanged.
-- README screenshots in `docs/images/` were recaptured at 1440 px (dark, light) and 375 px.
+- Oscilloscope on deep-sea teal palette (`#0E191D` canvas, `#18272B` surface, `#E2F3EE` text,
+  `#5ED7C2` accent, `#31444A` dividers) with one fixed palette and no dark/light theme toggle
+  or `prefers-color-scheme` switching.
+- Timeline-first layout (`web/TraceScope.tsx`): full-width memory occupancy plot with
+  time-locked branch lifecycle lanes directly beneath it sharing the same x-axis and playhead,
+  followed by the time scrubber, Branch transition replay and Branch inspector side by side,
+  the run metric strip, and the Policy comparison table.
+- Responsive layouts verified at 1440px, 1024px, 390px, and 320px with zero horizontal
+  overflow and WCAG AA axe checks passing.
+- Fresh screenshots captured at 1440x900 (`docs/images/dashboard.png`) and 390x844
+  (`docs/images/dashboard-mobile.png`), and the obsolete light-theme screenshot was removed.
 
 ## Measured verification
 
-Windows with Python 3.11.9, Node 26.13.1, and local Google Chrome. CMake, Ninja, and the
-Zig C++ compiler from `artifacts/tools/` were on PATH, so the native steps ran locally.
+Windows with Python 3.11.9 (`.venv`), Node 26.13.1, and local Google Chrome:
 
-`sh ./verify --fast` passed every step: docs, hygiene, ruff format and lint, strict mypy,
-pytest, Prettier, ESLint, TypeScript, Node and Playwright browser tests (25 passed,
-including axe checks), CMake build, and CTest. Logs: `artifacts/verify/20261212T005631Z/`.
+- `guard.py docs`, `guard.py hygiene`, `guard.py diff`: ok.
+- Python: `ruff format --check`, `ruff check`, `mypy` (20 source files), `pytest` (62 passed).
+- Node: `prettier --check`, `eslint`, `tsc --noEmit`, `vite build`, Node data-contract tests
+  (10 passed, including README `## Modeled results` parity with `docs/results.md`), and
+  Playwright + axe browser tests (26 passed across 1440px, 1024px, 390px, and 320px).
 
 ## Verification limits
 
-- `sh ./verify --full` was not run locally because it invokes `npm ci` and would reinstall
-  shared `node_modules`. GitHub CI runs it on the PR.
-- Performance evidence is modeled from synthetic workloads and assumed costs. The research
-  spec remains a draft pending owner approval and acceptance tests.
+- Native CMake/CTest build was not re-run locally on this frontend-only redesign branch;
+  no C++ or Python engine files changed. GitHub CI runs the full matrix on the PR.
+- Performance evidence remains modeled from synthetic workloads and assumed costs.
