@@ -34,8 +34,10 @@ class Policy {
  public:
   virtual ~Policy() = default;
   virtual std::string_view name() const = 0;
-  virtual Eviction choose(std::span<const Candidate> candidates,
-                          const EvictionContext& context) const = 0;
+  void rank(std::span<Candidate> candidates, std::size_t count, TimeUs now) const;
+  virtual bool precedes(const Candidate& left, const Candidate& right, TimeUs now) const;
+  virtual EvictAction action(const Candidate& victim, const EvictionContext& context) const;
+  Eviction choose(std::span<const Candidate> candidates, const EvictionContext& context) const;
 };
 
 Expected<std::unique_ptr<Policy>> make_policy(std::string_view name);

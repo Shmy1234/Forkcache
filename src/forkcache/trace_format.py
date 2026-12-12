@@ -1,6 +1,8 @@
+import re
 from dataclasses import dataclass
 
 HEADER = "forkcache-trace 1"
+_ASCII_INT = re.compile(r"^-?[0-9]+$")
 
 
 class TraceFormatError(ValueError):
@@ -54,12 +56,14 @@ def _format_step(step: Step) -> str:
 
 
 def parse_trace(text: str) -> Trace:
-    lines = [line for line in text.splitlines() if line.strip()]
-    if not lines or lines[0] != HEADER:
+    if "\x00" in text:
+        raise TraceFormatError("trace contains NUL byte")
+    numbered = [(i, line) for i, line in enumerate(text.splitlines(), start=1) if line.strip()]
+    if not numbered or numbered[0][1] != HEADER:
         raise TraceFormatError("missing trace header")
     heads: list[tuple[int, int, int, int, int]] = []
     steps: list[list[Step]] = []
-    for number, line in enumerate(lines[1:], start=2):
+    for number, line in numbered[1:]:
         parts = line.split()
         if parts[0] == "branch":
             heads.append(_parse_head(parts, number))
@@ -76,10 +80,12 @@ def parse_trace(text: str) -> Trace:
 def _numbers(parts: list[str], count: int, number: int) -> list[int]:
     if len(parts) != count + 1:
         raise TraceFormatError(f"line {number}: expected {count} fields")
-    try:
-        return [int(part) for part in parts[1:]]
-    except ValueError as error:
-        raise TraceFormatError(f"line {number}: not an integer") from error
+    values: list[int] = []
+    for part in parts[1:]:
+        if not _ASCII_INT.match(part):
+            raise TraceFormatError(f"line {number}: not an integer")
+        values.append(int(part))
+    return values
 
 
 def _parse_head(parts: list[str], number: int) -> tuple[int, int, int, int, int]:
@@ -97,6 +103,8 @@ def _parse_step(parts: list[str], number: int) -> Step:
 
 
 def _validate(branches: tuple[Branch, ...]) -> None:
+    if not branches:
+        raise TraceFormatError("trace is empty")
     for index, branch in enumerate(branches):
         if branch.branch_id != index:
             raise TraceFormatError("branch ids must be 0..n-1 in order")
@@ -108,9 +116,16 @@ def _validate_branch(branch: Branch, branches: tuple[Branch, ...]) -> None:
         raise TraceFormatError(f"branch {branch.branch_id}: invalid prompt or start")
     if not 0 <= branch.fork_tokens <= branch.prompt_tokens:
         raise TraceFormatError(f"branch {branch.branch_id}: invalid fork tokens")
-    if branch.parent_id >= branch.branch_id:
-        raise TraceFormatError(f"branch {branch.branch_id}: parent must have a lower id")
+    if branch.parent_id < -1 or branch.parent_id >= branch.branch_id:
+        raise TraceFormatError(f"branch {branch.branch_id}: invalid parent id")
+    if branch.parent_id == -1 and branch.fork_tokens != 0:
+        raise TraceFormatError(f"branch {branch.branch_id}: root branch cannot have fork tokens")
     if branch.parent_id >= 0 and branches[branch.parent_id].start_us > branch.start_us:
         raise TraceFormatError(f"branch {branch.branch_id}: parent starts later")
     if not branch.steps or not isinstance(branch.steps[-1], Decode):
         raise TraceFormatError(f"branch {branch.branch_id}: last step must be a decode")
+    for step in branch.steps:
+        if isinstance(step, Decode) and step.tokens <= 0:
+            raise TraceFormatError(f"branch {branch.branch_id}: decode tokens must be positive")
+        if isinstance(step, Pause) and (step.actual_us <= 0 or step.expected_us <= 0):
+            raise TraceFormatError(f"branch {branch.branch_id}: pause durations must be positive")

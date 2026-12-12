@@ -442,6 +442,51 @@ def check_env_files(view: DiffView) -> list[str]:
     ]
 
 
+RETIRED_WEB_TESTS = {
+    "web/e2e/accessibility.spec.ts": (
+        "57f181830206e0f9647ac597f0e28748ec682e37",
+        "tests/test_cli.py",
+        "test_missing_simulator_gives_actionable_diagnostic",
+    ),
+    "web/e2e/lab.spec.ts": (
+        "aa6197aa277798da39f0b6e82845648e164510ed",
+        "tests/test_benchmark.py",
+        "test_cli_benchmark_text_json_and_out",
+    ),
+    "web/e2e/replay.spec.ts": (
+        "f9e1e6cccf819f575fd6aff923fc91204615d028",
+        "tests/test_cli.py",
+        "test_replay_pair",
+    ),
+}
+
+
+def approved_web_retirement(view: DiffView, change: Change) -> bool:
+    if change.status != "D" or os.environ.get("GUARD_ALLOW_PROTECTED") != "1":
+        return False
+    entry = RETIRED_WEB_TESTS.get(change.path)
+    if not entry or change.old_path != change.path:
+        return False
+    original, replacement, test = entry
+    document = "docs/test-migration.md"
+    try:
+        if git("rev-parse", f"{view.merge_base}:{change.path}").strip() != original:
+            return False
+        git("ls-files", "--error-unmatch", document, replacement)
+        record = f"| `{change.path}` | `{replacement}::{test}` | "
+        notes = (ROOT / document).read_text(encoding="utf-8")
+        if not any(line.startswith(record) and line[len(record):].strip(" |") for line in notes.splitlines()):
+            return False
+        tree = ast.parse((ROOT / replacement).read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, subprocess.CalledProcessError):
+        return False
+    return any(
+        isinstance(node, ast.FunctionDef) and node.name == test
+        and any(isinstance(item, ast.Assert) for item in ast.walk(node))
+        for node in tree.body
+    )
+
+
 def check_test_counts(view: DiffView) -> list[str]:
     problems: list[str] = []
     for change in view.changes:
@@ -452,7 +497,7 @@ def check_test_counts(view: DiffView) -> list[str]:
         current = ROOT / change.path
         after = current.read_text(encoding="utf-8") if current.exists() else ""
         old_count, new_count = count_tests(before, suffix), count_tests(after, suffix)
-        if new_count < old_count:
+        if new_count < old_count and not approved_web_retirement(view, change):
             problems.append(f"test count fell in {change.path}: {old_count} -> {new_count}")
     return problems
 

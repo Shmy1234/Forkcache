@@ -132,3 +132,53 @@ def test_generate_reports_an_unwritable_output_path(
 ) -> None:
     assert main(["generate", "--out", str(tmp_path)]) == 1
     assert capsys.readouterr().err.startswith("forkcache:")
+
+
+def test_replay_pair(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    fake = tmp_path / "fake.py"
+    fake.write_text(
+        FAKE.replace(
+            "'recomputed_tokens': 0", "'recomputed_tokens': 16 if 'lru' in sys.argv else 32"
+        )
+    )
+    args = [
+        "replay",
+        "--simulator",
+        sys.executable,
+        str(fake),
+        "--config",
+        "configs/demo-pressure.conf",
+        "--trace",
+        "examples/seed-1234.trace",
+    ]
+    assert main(args) == 0
+    assert "Tokens saved vs LRU: -16" in capsys.readouterr().out
+    assert main([*args, "--json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["saved_tokens"] == -16
+    assert report["lru"]["recomputed_tokens"] == 16
+    assert report["lifecycle"]["recomputed_tokens"] == 32
+    fake.write_text(FAKE.replace("'budget_blocks': 10", "'budget_blocks': 1"))
+    assert main(args) == 1
+    output = capsys.readouterr()
+    assert not output.out
+    assert "budget" in output.err
+
+
+def test_missing_simulator_gives_actionable_diagnostic(capsys: pytest.CaptureFixture[str]) -> None:
+    code = main(
+        [
+            "replay",
+            "--simulator",
+            "definitely_missing_forkcache_sim_binary",
+            "--config",
+            "configs/demo-pressure.conf",
+            "--trace",
+            "examples/seed-1234.trace",
+        ]
+    )
+    assert code == 1
+    output = capsys.readouterr()
+    assert not output.out
+    assert "Copy-Item" in output.err
+    assert "FORKCACHE_SIM" in output.err

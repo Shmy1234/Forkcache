@@ -7,6 +7,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(FORKCACHE_WERROR "Treat compiler warnings as errors" OFF)
 option(FORKCACHE_BUILD_TESTS "Build the test suite" ON)
+option(FORKCACHE_STATIC_MSVC_RUNTIME "Link MSVC runtime statically (/MT)" OFF)
+
+if(MSVC AND FORKCACHE_STATIC_MSVC_RUNTIME)
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 
 function(forkcache_warnings target)
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -55,6 +60,13 @@ if(FORKCACHE_BUILD_TESTS)
 
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME cli_replay
+      COMMAND ${CMAKE_COMMAND} -E env PYTHONPATH=${CMAKE_SOURCE_DIR}/src
+        ${Python3_EXECUTABLE} -m forkcache replay
+        --simulator $<TARGET_FILE:forkcache_sim>
+        --config ${CMAKE_SOURCE_DIR}/configs/demo-pressure.conf
+        --trace ${CMAKE_SOURCE_DIR}/examples/seed-1234.trace)
+    set_tests_properties(cli_replay PROPERTIES PASS_REGULAR_EXPRESSION "Tokens saved vs LRU: -?[0-9]+")
     add_test(NAME cli_end_to_end
       COMMAND ${CMAKE_COMMAND} -E env PYTHONPATH=${CMAKE_SOURCE_DIR}/src
         ${Python3_EXECUTABLE} -m forkcache run

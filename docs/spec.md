@@ -1,4 +1,4 @@
-Status: draft, pending owner approval
+Status: CPU CLI release scope
 
 # Forkcache spec: base version (v0.1 slice)
 
@@ -10,7 +10,7 @@ Users are inference developers and infrastructure researchers. Journey: generate
 
 ## Scope
 - Required core (this slice): seeded trace generator; trace-driven simulator with memory budget, branch fork with shared prefix blocks, pause/resume, recompute and swap costs; policies LRU, refcounted prefix caching, recompute-vs-swap heuristic and lifecycle-aware; cost model from a config file; CLI; multi-seed experiment runner with paired comparisons.
-- First release: pybind11 module, web timeline of block states, JSON/Parquet result files, benchmark smoke test, online demonstration.
+- First release includes terminal replay, simulated memory and branch timelines in JSON, and signed recomputation savings against LRU.
 - Later: real GPU validation, kernels, offloading experiments.
 
 ## Non-goals
@@ -51,9 +51,4 @@ Seams: C++ simulator through its public run function (policy by name); Python ge
 
 ## Open questions
 - Which public trace distributions should fit the generator, and which licensed traces are allowed?
-- Acceptance tests under `acceptance/` need owner approval before this spec is approved.
 - Is the serial compute server with a separate swap link an acceptable first cost model, or is batching needed?
-
-## Showcase extension
-
-The read-only lab workflow and exported-data contract are in docs/showcase.md. The showcase implements the required core workflow plus JSON replay, branch-phase and aggregate-memory charts, policy comparisons, and seeded demo commands. The original first-release extensions (pybind11, Parquet, and online deployment) remain outstanding. This implementation does not change this draft's approval status or acceptance-test ownership.

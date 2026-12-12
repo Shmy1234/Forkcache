@@ -37,12 +37,23 @@ def test_format_is_stable_text() -> None:
         "forkcache-trace 1\nbranch 0 0 -1 0 16\npause 1 1\n",
         "forkcache-trace 1\nbranch 0 0 -1 0 16\ndecode x\n",
         "forkcache-trace 1\nbranch 0 0 -1 32 16\ndecode 4\n",
+        "forkcache-trace 1\nbranch 0 0 -1 8 16\ndecode 4\n",
         "forkcache-trace 1\nbranch 0 0 -1 0 16\nsleep 4\n",
         "forkcache-trace 1\nbranch 0 0 -1 0 16\ndecode 4\nbranch 1 0 5 0 16\ndecode 4\n",
+        "forkcache-trace 1\nbranch 0 0 -1 0 1_000\ndecode 4\n",
+        "forkcache-trace 1\nbranch 0 0 -1 0 16\ndecode +4\n",
+        "forkcache-trace 1\nbranch 0 0 -1 0 16\ndecode \u0664\n",
+        "forkcache-trace 1\nbranch 0 0 -1 0 16\ndecode 4\x00\n",
     ],
 )
 def test_malformed_traces_are_rejected(text: str) -> None:
     with pytest.raises(TraceFormatError):
+        parse_trace(text)
+
+
+def test_error_reports_accurate_line_number_after_blank_lines() -> None:
+    text = "forkcache-trace 1\n\n\nbranch 0 0 -1 0 16\nbogus 1\n"
+    with pytest.raises(TraceFormatError, match="line 5:"):
         parse_trace(text)
 
 

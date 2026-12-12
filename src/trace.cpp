@@ -19,6 +19,10 @@ Expected<BranchSpec> parse_branch(std::istringstream& fields, int number) {
         branch.prompt_tokens)) {
     return line_error(number, "branch needs five integers");
   }
+  std::string extra;
+  if (fields >> extra) {
+    return line_error(number, "unexpected trailing fields");
+  }
   return branch;
 }
 
@@ -29,12 +33,20 @@ Expected<Step> parse_step(const std::string& word, std::istringstream& fields, i
     if (!(fields >> step.tokens) || step.tokens <= 0) {
       return line_error(number, "decode needs a positive token count");
     }
+    std::string extra;
+    if (fields >> extra) {
+      return line_error(number, "unexpected trailing fields");
+    }
     return step;
   }
   step.kind = StepKind::kPause;
-  if (!(fields >> step.actual_us >> step.expected_us) || step.actual_us < 0 ||
-      step.expected_us < 0) {
-    return line_error(number, "pause needs two non-negative durations");
+  if (!(fields >> step.actual_us >> step.expected_us) || step.actual_us <= 0 ||
+      step.expected_us <= 0) {
+    return line_error(number, "pause needs two positive durations");
+  }
+  std::string extra;
+  if (fields >> extra) {
+    return line_error(number, "unexpected trailing fields");
   }
   return step;
 }
@@ -47,8 +59,11 @@ std::optional<Error> validate_branch(const BranchSpec& branch, const std::vector
   if (branch.fork_tokens < 0 || branch.fork_tokens > branch.prompt_tokens) {
     return Error{name + "invalid fork tokens"};
   }
-  if (branch.parent >= branch.id) {
-    return Error{name + "parent must have a lower id"};
+  if (branch.parent < -1 || branch.parent >= branch.id) {
+    return Error{name + "invalid parent id"};
+  }
+  if (branch.parent == -1 && branch.fork_tokens != 0) {
+    return Error{name + "root branch cannot have fork tokens"};
   }
   if (branch.parent >= 0 && all[static_cast<std::size_t>(branch.parent)].start_us > branch.start_us) {
     return Error{name + "parent starts later"};
@@ -116,7 +131,7 @@ Expected<Trace> parse_trace(std::string_view text) {
     }
     trace.branches.back().steps.push_back(step.value());
   }
-  if (!header_seen) {
+  if (!header_seen || trace.branches.empty()) {
     return Error{"trace is empty"};
   }
   if (auto problem = validate(trace)) {

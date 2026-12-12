@@ -1,3 +1,4 @@
+import hashlib
 from collections.abc import Sequence
 from dataclasses import asdict
 from typing import Any
@@ -36,8 +37,10 @@ def run_experiment(
         policy: {metric: [] for metric in METRICS} for policy in policies
     }
     runs: list[dict[str, Any]] = []
+    trace_digests: dict[str, str] = {}
     for seed in seeds:
         trace_text = format_trace(generate_trace(SplitMix64(seed), params))
+        trace_digests[str(seed)] = hashlib.sha256(trace_text.encode("utf-8")).hexdigest()
         for policy in policies:
             result = simulator.run(trace_text, policy)
             row = {metric: result.metrics[metric] for metric in METRICS}
@@ -47,6 +50,7 @@ def run_experiment(
     return {
         "evidence": EVIDENCE,
         "seeds": list(seeds),
+        "trace_digests": trace_digests,
         "params": asdict(params),
         "policies": _summaries(samples),
         "paired_vs_lifecycle": _paired(samples),

@@ -49,6 +49,25 @@ jobs:
           GUARD_ALLOW_PROTECTED: ${{ contains(github.event.pull_request.labels.*.name, 'protected-change') && '1' || '0' }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then ./verify --full; else ./verify --fast; fi
+      - name: Portable bundle and benchmark smoke
+        run: |
+          cmake -S . -B build-release -DFORKCACHE_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-release --parallel 1
+          python -m pip wheel . --no-deps -w dist/wheel
+          python scripts/package_bundle.py \
+            --simulator build-release/forkcache_sim \
+            --wheel dist/wheel/forkcache-0.1.0-py3-none-any.whl \
+            --out dist/forkcache-portable-linux.tar.gz
+          tmp=$(mktemp -d)
+          tar -xzf dist/forkcache-portable-linux.tar.gz -C "$tmp"
+          cd "$tmp/forkcache-portable"
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --no-index wheel/forkcache-0.1.0-py3-none-any.whl
+          cp bin/forkcache_sim .venv/bin/
+          .venv/bin/forkcache validate --trace examples/seed-1234.trace
+          .venv/bin/forkcache replay --config configs/demo-pressure.conf --trace examples/seed-1234.trace
+          .venv/bin/forkcache benchmark --config configs/demo-pressure.conf --seeds 2 --seed-base 1234 --agents 3
+          rm -rf "$tmp"
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
