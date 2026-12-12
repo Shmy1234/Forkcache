@@ -40,9 +40,9 @@ Expected<Step> parse_step(const std::string& word, std::istringstream& fields, i
     return step;
   }
   step.kind = StepKind::kPause;
-  if (!(fields >> step.actual_us >> step.expected_us) || step.actual_us < 0 ||
-      step.expected_us < 0) {
-    return line_error(number, "pause needs two non-negative durations");
+  if (!(fields >> step.actual_us >> step.expected_us) || step.actual_us <= 0 ||
+      step.expected_us <= 0) {
+    return line_error(number, "pause needs two positive durations");
   }
   std::string extra;
   if (fields >> extra) {

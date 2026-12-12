@@ -63,3 +63,7 @@ def test_cli_validate_text_json_and_failure(
     captured = capsys.readouterr()
     assert not captured.out
     assert "empty" in captured.err
+    err_payload = json.loads(captured.err)
+    assert err_payload["error_type"] == "TraceFormatError"
+    assert err_payload["exit_code"] == 1
+    assert "empty" in err_payload["error"]

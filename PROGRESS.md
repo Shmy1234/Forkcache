@@ -124,6 +124,30 @@ burst victims once and checks host capacity per eviction.
   protected paths (`.github/workflows/verify.yml`, `package-lock.json`,
   `pyproject.toml`) and the 3 retired `web/e2e/*.spec.ts` files.
 
+## Adversarial validation, JSON error & reproducibility pass (2026-12-12)
+
+- Adversarial trace validation parity (`src/forkcache/trace_format.py`, `src/trace.cpp`):
+  rejected zero-duration pauses (`pause 0 ...` / `pause ... 0`) in C++ to match
+  Python; rejected NUL bytes, underscored integer literals (`1_000`), leading
+  `+`, and non-ASCII digits in Python; preserved accurate 1-based line numbers
+  across blank lines.
+- Machine-readable CLI error handling (`src/forkcache/cli.py`): when `--json` is
+  set, `validate`, `replay`, `benchmark`, and `SettingsError` failures emit
+  structured JSON (`error`, `error_type`, `exit_code`) on stderr with empty
+  stdout.
+- Benchmark reproducibility metadata (`src/forkcache/experiment.py`,
+  `src/forkcache/benchmark.py`): added `config_sha256` and per-seed
+  `trace_digests` (SHA-256) to benchmark/experiment JSON reports.
+- Rebuilt static-runtime `artifacts/msvc-portable/forkcache_sim.exe`, wheel, and
+  `artifacts/release/forkcache-portable-win64.zip` (SHA-256
+  `F1AEBF9AB2CC04F6118BCFE2458AEE1981B00422199DC3FB58ED9F8F5141C780`, synced to
+  `artifacts/bundle/forkcache-portable-win64.zip`) and passed clean-directory
+  extraction smoke (`validate --json`, `benchmark --json`).
+- Verification: `pytest -q` passed 82/82, `ctest -j 1` passed 31/31,
+  `ruff check` and `ruff format --check` passed on `src` and `tests`, strict
+  `mypy` passed on 14 source files, `guard.py docs` and `guard.py hygiene`
+  passed.
+
 ## Next gate
 
 Run the README commands and full verification in a clean hosted Linux CPU

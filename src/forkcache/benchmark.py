@@ -1,3 +1,4 @@
+import hashlib
 import json
 import time
 from collections.abc import Sequence
@@ -17,15 +18,18 @@ def run_benchmark(
     seeds: Sequence[int],
     policies: Sequence[str] = POLICIES,
 ) -> dict[str, Any]:
+    config_bytes = config.read_bytes()
+    config_sha256 = hashlib.sha256(config_bytes).hexdigest()
     with TemporaryDirectory() as directory:
         snapshot = Path(directory) / "cost.conf"
-        snapshot.write_bytes(config.read_bytes())
+        snapshot.write_bytes(config_bytes)
         simulator = SubprocessSimulator(command, snapshot)
         started = time.perf_counter()
         report = run_experiment(simulator, params, seeds, policies=policies)
         elapsed_s = round(time.perf_counter() - started, 6)
     return {
         **report,
+        "config_sha256": config_sha256,
         "cpu_runtime_s": elapsed_s,
         "cpu_runtime_evidence": (
             "measured: wall-clock host CPU time for trace generation and simulator runs"

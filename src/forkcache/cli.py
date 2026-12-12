@@ -59,17 +59,30 @@ def build_parser(
     return parser
 
 
+def _format_error(problem: Exception, exit_code: int, as_json: bool) -> str:
+    if as_json:
+        return json.dumps(
+            {
+                "error": str(problem),
+                "error_type": type(problem).__name__,
+                "exit_code": exit_code,
+            }
+        )
+    return f"forkcache: {problem}"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    raw_args = list(sys.argv[1:] if argv is None else argv)
     try:
         settings = Settings.from_env(os.environ)
     except SettingsError as problem:
-        print(f"forkcache: {problem}", file=sys.stderr)
+        print(_format_error(problem, 2, "--json" in raw_args), file=sys.stderr)
         return 2
     args = build_parser(settings.random_seed, settings.simulator).parse_args(argv)
     try:
         write_results(args)
     except (OSError, UnicodeError, SimulatorError, TraceFormatError) as problem:
-        print(f"forkcache: {problem}", file=sys.stderr)
+        print(_format_error(problem, 1, bool(getattr(args, "json", False))), file=sys.stderr)
         return 1
     return 0
 

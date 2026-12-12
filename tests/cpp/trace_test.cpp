@@ -47,6 +47,8 @@ TEST(TraceParseTest, RejectsMalformedTraces) {
   EXPECT_FALSE(parse_trace(head + "branch 0 0 -1 0 16 extra\ndecode 4\n").has_value());
   EXPECT_FALSE(parse_trace(head + "branch 0 0 -1 0 16\ndecode 4 extra\n").has_value());
   EXPECT_FALSE(parse_trace(head + "branch 0 0 -1 0 16\nsleep 4\n").has_value());
+  EXPECT_FALSE(parse_trace(head + "branch 0 0 -1 0 16\npause 0 10\ndecode 4\n").has_value());
+  EXPECT_FALSE(parse_trace(head + "branch 0 0 -1 0 16\npause 10 0\ndecode 4\n").has_value());
   EXPECT_FALSE(parse_trace(head + "branch 0 100 -1 0 16\ndecode 4\nbranch 1 50 0 16 16\ndecode 4\n")
                    .has_value());
 }
