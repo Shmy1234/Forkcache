@@ -58,3 +58,28 @@ test("pauses on command and when the replay scrolls out of view", async ({
   await page.getByRole("combobox", { name: "Workload" }).selectOption("roomy");
   await expect(replay).toHaveCount(0);
 });
+
+for (const width of [1440, 1024, 390]) {
+  test(`locks the trace and branch playheads to the same x axis at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/?cursor=25");
+    const plot = page.locator(".memory-chart");
+    const lane = page.locator(".branch-track").first();
+    const compareAxes = async () => {
+      const chartCursor = await plot.locator(".cursor-line").boundingBox();
+      const laneCursor = await lane.locator(".timeline-cursor").boundingBox();
+      expect(chartCursor).not.toBeNull();
+      expect(laneCursor).not.toBeNull();
+      expect(Math.abs(chartCursor!.x - laneCursor!.x)).toBeLessThan(2);
+    };
+    await compareAxes();
+    const bounds = (await plot.boundingBox())!;
+    await plot.hover({
+      position: { x: bounds.width * 0.7, y: bounds.height / 2 },
+    });
+    await compareAxes();
+    await expect(page.getByRole("slider")).toHaveValue("25");
+  });
+}
