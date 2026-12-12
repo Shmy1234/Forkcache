@@ -13,11 +13,13 @@ const phaseNames: Record<string, string> = {
 export function Timeline({
   run,
   trace,
-  cursor,
+  time,
+  replayBranch,
 }: {
   run: Run;
   trace: Trace;
-  cursor: number;
+  time: number;
+  replayBranch?: number;
 }) {
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
@@ -35,7 +37,6 @@ export function Timeline({
     }
     return grouped;
   }, [run]);
-  const time = cursor * run.makespan_us;
   const duration = Math.max(run.makespan_us, 1);
   const activePhase = (branch: number) =>
     phasesByBranch
@@ -82,6 +83,9 @@ export function Timeline({
               onClick={() => setSelected(branch.branch_id)}
               aria-label={`Inspect branch ${branch.branch_id}`}
               aria-pressed={selected === branch.branch_id}
+              data-replay-branch={
+                replayBranch === branch.branch_id || undefined
+              }
               aria-describedby={
                 selected === branch.branch_id ? "branch-inspector" : undefined
               }
@@ -90,7 +94,7 @@ export function Timeline({
               <span className="branch-track" aria-hidden="true">
                 <i
                   className="timeline-cursor"
-                  style={{ left: `${cursor * 100}%` }}
+                  style={{ left: `${(time / duration) * 100}%` }}
                 />
                 {phasesByBranch.get(branch.branch_id)?.map((phase, index) => (
                   <span

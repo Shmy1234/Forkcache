@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { numeric } from "./data";
+import { orderedMemory } from "./transition";
 import type { MemoryPoint, Run } from "./types";
 
 const width = 800;
@@ -41,18 +42,18 @@ function pointerFraction(target: SVGRectElement, clientX: number) {
 
 export function MemoryChart({
   run,
-  cursor,
+  time,
   onCursor,
 }: {
   run: Run;
-  cursor: number;
+  time: number;
   onCursor: (cursor: number) => void;
 }) {
   const [hover, setHover] = useState<number | null>(null);
-  const inspected = hover ?? cursor;
+  const inspectedTime = hover === null ? time : hover * run.makespan_us;
   const duration = Math.max(run.makespan_us, 1);
   const { points, scale, resident, swapped } = useMemo(() => {
-    const points = [...run.memory].sort((a, b) => a.time_us - b.time_us);
+    const points = orderedMemory(run.memory);
     const scale = points.reduce(
       (maximum, point) =>
         Math.max(maximum, point.resident_blocks, point.swapped_blocks),
@@ -65,9 +66,10 @@ export function MemoryChart({
       swapped: stepPath(points, "swapped_blocks", duration, scale),
     };
   }, [run, duration]);
-  const time = inspected * run.makespan_us;
-  const point = sampleAt(points, time);
-  const cursorX = inspected * width;
+  const point = sampleAt(points, inspectedTime);
+  const cursorX = run.makespan_us
+    ? (inspectedTime / run.makespan_us) * width
+    : 0;
   const plotY = (blocks: number) => height - (blocks / scale) * height;
   const mib = (blocks: number) =>
     numeric((blocks * run.block_bytes) / 1024 ** 2, 0);
@@ -86,7 +88,7 @@ export function MemoryChart({
           >
             <div className="time-reading">
               <dt>{hover === null ? "Time cursor" : "Preview time"}</dt>
-              <dd>{numeric(time / 1e6, 2)} s</dd>
+              <dd>{numeric(inspectedTime / 1e6, 2)} s</dd>
             </div>
             <div className="resident-reading">
               <dt>
