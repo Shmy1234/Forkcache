@@ -1,6 +1,3 @@
-.comparison {
-  margin-top: 20px;
-}
 .comparison .panel-heading {
   align-items: baseline;
   flex-wrap: wrap;
@@ -20,14 +17,14 @@ table {
 }
 th,
 td {
-  padding: 12px var(--panel-gap);
+  padding: 10px var(--panel-gap);
   border-top: 1px solid var(--border);
+  vertical-align: top;
 }
 thead th {
-  color: var(--text-secondary);
-  font-size: 13px;
+  color: var(--text-muted);
+  font-size: 12px;
   font-weight: 500;
-  background: var(--surface-raised);
 }
 tbody th {
   font-weight: 500;
@@ -53,15 +50,14 @@ td small {
   display: block;
   font-size: 11px;
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-top: 2px;
 }
 .active-row {
   background: var(--selection);
 }
 .active-row th button {
-  color: var(--brand);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--text);
+  font-weight: 600;
 }
 .policy-dot {
   width: 8px;
@@ -75,22 +71,22 @@ td small {
 }
 .goodput-cell {
   display: grid;
-  grid-template-columns: auto minmax(22px, 54px);
-  align-items: start;
-  gap: 8px;
+  grid-template-columns: 112px minmax(60px, 160px);
+  align-items: center;
+  gap: 12px;
 }
 .bar-track {
+  position: relative;
   width: 100%;
-  height: 4px;
-  margin-top: 6px;
-  background: var(--border);
-  overflow: hidden;
+  height: 6px;
+  background: var(--surface-inset);
+  outline: 1px solid var(--border);
 }
 .bar-track i {
   display: block;
   height: 100%;
   background: var(--text-muted);
-  transition: width 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: width 160ms var(--ease);
 }
 .bar-track i.accent {
   background: var(--brand);
@@ -101,12 +97,12 @@ td small {
 .panel-note {
   border-top: 1px solid var(--border);
   padding: 12px var(--panel-gap);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.6;
 }
 .methodology {
-  padding: 24px var(--panel-gap);
+  padding: 22px var(--panel-gap) 26px;
 }
 .method-grid {
   display: grid;
@@ -118,17 +114,6 @@ td small {
   color: var(--text-secondary);
   font-size: 15px;
   line-height: 1.6;
-}
-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px 24px;
-  color: var(--text-muted);
-  font: 11px / 1.5 var(--mono);
-  padding: 24px 0;
-}
-footer > span:first-child {
-  color: var(--text);
 }
 .state-panel {
   min-height: 60vh;
@@ -146,16 +131,15 @@ footer > span:first-child {
   line-height: 1.6;
 }
 .loading-line {
-  width: 85px;
-  height: 3px;
+  width: 120px;
+  height: 2px;
   background: var(--brand);
   transform-origin: left center;
-  animation: loading 1.5s infinite ease-in-out;
+  animation: loading 1.2s infinite ease-in-out;
 }
 @keyframes loading {
   50% {
-    opacity: 0.55;
-    transform: scaleX(0.5);
+    transform: scaleX(0.4);
   }
 }
 .error-banner {
@@ -165,9 +149,9 @@ footer > span:first-child {
   gap: 10px;
   color: var(--danger);
   background: var(--danger-surface);
-  padding: 12px 16px;
+  padding: 10px 14px;
   border: 1px solid var(--danger);
-  border-radius: 6px;
+  border-radius: var(--radius);
   margin-top: 16px;
   font-size: 14px;
 }
@@ -179,7 +163,7 @@ footer > span:first-child {
   overflow-wrap: anywhere;
 }
 .import-status {
-  margin-top: 16px;
+  margin-top: 14px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font: 12px var(--mono);
 }

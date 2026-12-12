@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { numeric } from "./data";
 import { orderedMemory } from "./transition";
 import type { MemoryPoint, Run } from "./types";
@@ -44,13 +44,15 @@ export function MemoryChart({
   run,
   time,
   onCursor,
+  onPreview,
+  previewing,
 }: {
   run: Run;
   time: number;
   onCursor: (cursor: number) => void;
+  onPreview: (cursor: number | null) => void;
+  previewing: boolean;
 }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const inspectedTime = hover === null ? time : hover * run.makespan_us;
   const duration = Math.max(run.makespan_us, 1);
   const { points, scale, resident, swapped } = useMemo(() => {
     const points = orderedMemory(run.memory);
@@ -66,10 +68,8 @@ export function MemoryChart({
       swapped: stepPath(points, "swapped_blocks", duration, scale),
     };
   }, [run, duration]);
-  const point = sampleAt(points, inspectedTime);
-  const cursorX = run.makespan_us
-    ? (inspectedTime / run.makespan_us) * width
-    : 0;
+  const point = sampleAt(points, time);
+  const cursorX = run.makespan_us ? (time / run.makespan_us) * width : 0;
   const plotY = (blocks: number) => height - (blocks / scale) * height;
   const mib = (blocks: number) =>
     numeric((blocks * run.block_bytes) / 1024 ** 2, 0);
@@ -78,7 +78,7 @@ export function MemoryChart({
     <section className="memory-panel" aria-labelledby="memory-heading">
       <div className="panel-heading">
         <h2 id="memory-heading">Memory over time</h2>
-        <span className="tag">Modeled MiB</span>
+        <span className="tag">MiB · Modeled</span>
       </div>
       {points.length ? (
         <>
@@ -87,8 +87,8 @@ export function MemoryChart({
             aria-label="Modeled memory at inspected time"
           >
             <div className="time-reading">
-              <dt>{hover === null ? "Time cursor" : "Preview time"}</dt>
-              <dd>{numeric(inspectedTime / 1e6, 2)} s</dd>
+              <dt>{previewing ? "Preview time" : "Time cursor"}</dt>
+              <dd>{numeric(time / 1e6, 2)} s</dd>
             </div>
             <div className="resident-reading">
               <dt>
@@ -145,10 +145,6 @@ export function MemoryChart({
                   className="grid-line"
                 />
               ))}
-              <path
-                d={`${resident} L${width},${height} L0,${height} Z`}
-                className="resident-fill"
-              />
               <path d={resident} className="resident-line" />
               <path d={swapped} className="swap-line" />
               <line
@@ -181,18 +177,18 @@ export function MemoryChart({
                 height={height}
                 onPointerMove={(event) => {
                   if (event.pointerType === "mouse")
-                    setHover(
+                    onPreview(
                       pointerFraction(event.currentTarget, event.clientX),
                     );
                 }}
-                onPointerLeave={() => setHover(null)}
+                onPointerLeave={() => onPreview(null)}
                 onClick={(event) => {
                   const fraction = pointerFraction(
                     event.currentTarget,
                     event.clientX,
                   );
                   onCursor(Math.round(fraction * 1000) / 1000);
-                  setHover(null);
+                  onPreview(null);
                 }}
               />
             </svg>

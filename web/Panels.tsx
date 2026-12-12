@@ -1,8 +1,8 @@
 import { numeric, policyNames } from "./data";
 import type { Policy, Run, Scenario, Trace } from "./types";
 
-export function StatCards({ run }: { run: Run }) {
-  const cards = [
+export function RunMetrics({ run }: { run: Run }) {
+  const metrics = [
     [
       "Modeled goodput",
       numeric(run.modeled_goodput_tokens_per_s),
@@ -30,7 +30,7 @@ export function StatCards({ run }: { run: Run }) {
   ];
   return (
     <section className="stat-grid" aria-label="Modeled run metrics">
-      {cards.map(([label, value, unit, hint], index) => (
+      {metrics.map(([label, value, unit, hint], index) => (
         <div
           className={`stat-card ${index === 0 ? "primary-stat" : ""}`}
           key={label}
@@ -48,16 +48,16 @@ export function StatCards({ run }: { run: Run }) {
 export function Methodology({ scenario }: { scenario: Scenario }) {
   return (
     <section className="panel methodology">
-      <h2>Evidence, with its boundaries.</h2>
+      <h2>Model & evidence</h2>
       <div className="method-grid">
         <div>
-          <h3>What you are looking at</h3>
+          <h3>Simulation and statistics</h3>
           <p>
             Deterministic C++ event simulation of branching agents. Python
             generates seeded traces and computes t-based confidence intervals.
             Every policy runs the same seeds.
           </p>
-          <h3>What the model simplifies</h3>
+          <h3>Model limits</h3>
           <p>
             One serial compute server and one swap link. No batching, GPU
             kernels, network overhead, or hardware validation. Swap-out frees
