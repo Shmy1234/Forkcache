@@ -2,54 +2,36 @@
 
 ## Current state
 
-Forkcache v3 design pass is committed on `agent/v3-design`, based on `origin/main` at
-`414986b`. No protected paths changed.
+Forkcache v4 is committed on `agent/v4-polish`, based on `origin/main` at `1ac3fa1`.
+No protected paths changed.
 
-- The lab uses self-hosted IBM Plex Sans and IBM Plex Mono fonts with semantic OKLCH
-  and sRGB tokens across dark (`#10151d`) and warm light (`#f3f1eb`) themes, honoring
-  the system `prefers-color-scheme` preference unless overridden by the URL query.
-- One shared modeled time cursor links the memory occupancy plot and the extracted
-  branch lifecycle tracks, highlighting the active branch phase at the cursor and
-  syncing the branch inspector readout.
-- The metric strip, trace panels, comparison table, and methodology view preserve all
-  existing seeded trace scrubbing, deep links, JSON import and export, and modeled
-  evidence boundaries without inventing metrics or changing simulator outputs.
-- Restrained control transitions disable cleanly under `prefers-reduced-motion: reduce`,
-  and forced-colors outlines keep chart series and active states distinct.
-- README screenshots in `docs/images/` (`dashboard.png`, `dashboard-light.png`, and
-  `dashboard-mobile.png`) were replaced with fresh full-page captures of the redesigned
-  interface. The bundled dataset SHA-256 remains
-  `75478D3A34ABA8D58DABCEE59F48A8D1778E1535CA498865AAD582C1FF1E2847`.
+- Branch transition replay: a recorded moment from the simulator, picked from the exported
+  memory samples where a positive-duration prefill starts under memory pressure. On Memory
+  pressure, seed 1234, branch 9 starts prefill at 43.08 s modeled; resident occupancy rises
+  from 748 to 768 of 768 blocks and 8 blocks are dropped (LRU, prefix, lifecycle) or swapped
+  (cost heuristic). Play, Pause, Step and Reset move through exact samples, drive the chart
+  cursor and branch tracks, and store the step in the URL as `time_us`. Playback stops when
+  the scene leaves the viewport or the tab is hidden; reduced motion keeps Step and Reset.
+  Choreography: `docs/design/motion.md`.
+- Browser tests run against a free preview port with the local Chrome channel.
+- `docs/video-notes.md` lists the demo command, click path, and modeled numbers with sources.
+- `.plans/desktop-feasibility.md` records the decision not to add a desktop shell.
+- `npm run demo:data` regenerated the bundled dataset byte for byte (SHA-256
+  `75478D3A34ABA8D58DABCEE59F48A8D1778E1535CA498865AAD582C1FF1E2847`); README results unchanged.
+- README screenshots in `docs/images/` were recaptured at 1440 px (dark, light) and 375 px.
 
 ## Measured verification
 
-Windows with Python 3.11.9, Node 26.13.1, npm 11.20.0, and local Google Chrome 158.0.8127.108.
+Windows with Python 3.11.9, Node 26.13.1, and local Google Chrome. CMake, Ninja, and the
+Zig C++ compiler from `artifacts/tools/` were on PATH, so the native steps ran locally.
 
-| Check | Result |
-|---|---|
-| Ruff formatting | 56 files already formatted |
-| Ruff lint | Passed |
-| Strict mypy | Passed across 20 source files |
-| pytest | 62 passed |
-| Prettier, ESLint, TypeScript, and Vite production build | Passed |
-| Node dataset and HTTP demo tests | 10 passed |
-| Playwright | 23 passed |
-| axe WCAG 2.2 AA | Zero violations across both result views in all six audited layouts |
-| Docs, hygiene, diff, and commit-message guards | Passed against `origin/main` |
-
-The browser tests cover all 12 budget/policy combinations, keyboard scrubbing and tabs,
-synchronized cursor and selected-branch phase inspection, system theme and reduced-motion
-loading behavior, chart hover previews, failed-load recovery, malformed JSON imports, and
-JSON export. The six audited layouts cover 1440 px dark, 1440 px light, and both themes at
-375 px and 320 px, with document width equal to viewport width in both views for each.
+`sh ./verify --fast` passed every step: docs, hygiene, ruff format and lint, strict mypy,
+pytest, Prettier, ESLint, TypeScript, Node and Playwright browser tests (25 passed,
+including axe checks), CMake build, and CTest. Logs: `artifacts/verify/20261212T005631Z/`.
 
 ## Verification limits
 
-- Git for Windows ran `sh ./verify --fast`. All available steps passed; the wrapper exited
-  non-zero only because `cmake` and `ctest` are unavailable on PATH, so the C++ build and
-  CTest suite were skipped locally and left to GitHub CI.
-- Wrapper logs are under `artifacts/verify/20261211T162600Z/`.
 - `sh ./verify --full` was not run locally because it invokes `npm ci` and would reinstall
-  shared `node_modules`. Diff and commit guards were run directly against `origin/main`.
+  shared `node_modules`. GitHub CI runs it on the PR.
 - Performance evidence is modeled from synthetic workloads and assumed costs. The research
   spec remains a draft pending owner approval and acceptance tests.
