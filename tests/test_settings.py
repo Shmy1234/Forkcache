@@ -18,3 +18,12 @@ def test_settings_reject_malformed_seed_values(raw: str) -> None:
 @given(st.integers(min_value=-(2**64), max_value=2**64))
 def test_settings_round_trip_signed_decimal_seeds(seed: int) -> None:
     assert Settings.from_env({"RANDOM_SEED": f"  {seed:+d}  "}).random_seed == seed
+
+
+def test_settings_simulator_env_and_empty_rejection() -> None:
+    assert Settings.from_env({}).simulator == "forkcache_sim"
+    assert (
+        Settings.from_env({"FORKCACHE_SIM": "/opt/forkcache_sim"}).simulator == "/opt/forkcache_sim"
+    )
+    with pytest.raises(SettingsError, match="FORKCACHE_SIM must not be empty"):
+        Settings.from_env({"FORKCACHE_SIM": "   "})

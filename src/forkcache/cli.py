@@ -24,7 +24,9 @@ def positive_count(value: str) -> int:
     return count
 
 
-def build_parser(default_seed: int) -> argparse.ArgumentParser:
+def build_parser(
+    default_seed: int, default_simulator: str = "forkcache_sim"
+) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="forkcache")
     commands = parser.add_subparsers(dest="command", required=True)
     generate = commands.add_parser("generate", help="write a seeded trace")
@@ -39,7 +41,7 @@ def build_parser(default_seed: int) -> argparse.ArgumentParser:
     run.add_argument("--agents", type=positive_count, default=WorkloadParams().agents)
     run.add_argument("--out", type=Path, required=True)
     compare = commands.add_parser("replay", help="compare lifecycle and LRU on one trace")
-    compare.add_argument("--simulator", nargs="+", default=["forkcache_sim"])
+    compare.add_argument("--simulator", nargs="+", default=[default_simulator])
     compare.add_argument("--config", type=Path, required=True)
     compare.add_argument("--trace", type=Path, required=True)
     compare.add_argument("--json", action="store_true", help="include branch and memory timelines")
@@ -47,7 +49,7 @@ def build_parser(default_seed: int) -> argparse.ArgumentParser:
     validate.add_argument("--trace", type=Path, required=True)
     validate.add_argument("--json", action="store_true", help="emit JSON validation report")
     bench = commands.add_parser("benchmark", help="run reproducible paired CPU benchmark")
-    bench.add_argument("--simulator", nargs="+", default=["forkcache_sim"])
+    bench.add_argument("--simulator", nargs="+", default=[default_simulator])
     bench.add_argument("--config", type=Path, required=True)
     bench.add_argument("--seeds", type=positive_count, default=5)
     bench.add_argument("--seed-base", type=int, default=default_seed)
@@ -63,7 +65,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except SettingsError as problem:
         print(f"forkcache: {problem}", file=sys.stderr)
         return 2
-    args = build_parser(settings.random_seed).parse_args(argv)
+    args = build_parser(settings.random_seed, settings.simulator).parse_args(argv)
     try:
         write_results(args)
     except (OSError, UnicodeError, SimulatorError, TraceFormatError) as problem:

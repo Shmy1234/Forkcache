@@ -9,6 +9,9 @@ description = "Branch-lifetime-aware KV-cache scheduling simulator tooling"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+forkcache = "forkcache.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
