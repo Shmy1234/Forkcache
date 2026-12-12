@@ -16,7 +16,7 @@ On Windows PowerShell with script execution disabled, use `npm.cmd` in place of 
 
 Start with **Memory pressure** and switch between **LRU** and **Lifecycle-aware**. Scrub the memory chart, select a branch to inspect its origin, then compare the paired policy results. Switch to **Low-pressure control** to see a budget where retention adds no modeled goodput. **Model & evidence** explains the assumptions and reproduction commands.
 
-Hover over the memory chart to preview occupancy. Click the plot or use the time slider to inspect the same point in the branch timeline. The slider supports arrow keys, Page Up and Page Down, and Home and End. Use the arrow keys between the result tabs. On a phone, the chart and comparison table scroll horizontally.
+Under the memory chart, **Branch transition** replays one recorded moment from the simulator: on Memory pressure with seed 1234, branch 9 starts prefill as device memory fills, and the run drops or swaps blocks depending on policy. Play, Pause, Step, and Reset move through the exported memory samples; the chart cursor, branch tracks, and URL follow each step. Hover over the memory chart to preview occupancy. Click the plot or use the time slider to inspect the same point in the branch timeline. The slider supports arrow keys, Page Up and Page Down, and Home and End. Use the arrow keys between the result tabs. On a phone, the chart and comparison table scroll horizontally.
 
 Import and export complete JSON datasets from the header. Copy the page URL to share the workload, policy, seed, theme, cursor, and tab for the bundled results. For an imported dataset, share the JSON file as well. For frontend development, use `npm ci` followed by `npm run dev`.
 
