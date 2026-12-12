@@ -1,9 +1,11 @@
 import { ExperimentControls, Methodology, StatCards } from "./Panels";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { MemoryChart } from "./Charts";
 import { Timeline } from "./Timeline";
 import { Comparison } from "./Comparison";
+import { TransitionReplay } from "./TransitionReplay";
+import { recordedTransition } from "./transition";
 import {
   downloadDataset,
   numeric,
@@ -11,7 +13,7 @@ import {
   policyNames,
   readDataset,
 } from "./data";
-import type { Dataset, Policy } from "./types";
+import type { Dataset, Policy, Run } from "./types";
 
 const query = new URLSearchParams(window.location.search);
 const initialPolicy = query.get("policy") as Policy;
@@ -50,6 +52,32 @@ function Workspace({ dataset }: { dataset: Dataset }) {
     ? policy
     : (Object.keys(trace?.results ?? {})[0] as Policy);
   const run = trace?.results[actualPolicy];
+  const transition = useMemo(() => run && recordedTransition(run), [run]);
+  const [exact, setExact] = useState<{ run: Run; time: number } | null>(() => {
+    const time = Number(query.get("time_us") ?? NaN);
+    return run?.memory.some((point) => point.time_us === time)
+      ? { run, time }
+      : null;
+  });
+  const exactTime = exact?.run === run ? exact?.time : undefined;
+  const time = exactTime ?? cursor * (run?.makespan_us ?? 0);
+  const inspectFrame = useCallback(
+    (time: number) => {
+      if (!run) return;
+      setExact({ run, time });
+      setCursor(run.makespan_us ? time / run.makespan_us : 0);
+    },
+    [run],
+  );
+  function scrub(fraction: number) {
+    setExact(null);
+    setCursor(fraction);
+  }
+  function choosePolicy(value: Policy) {
+    if (value === actualPolicy) return;
+    setExact(null);
+    setPolicy(value);
+  }
   useEffect(() => {
     const url = new URL(window.location.href);
     if (scenario && trace && actualPolicy) {
@@ -57,10 +85,12 @@ function Workspace({ dataset }: { dataset: Dataset }) {
       url.searchParams.set("policy", actualPolicy);
       url.searchParams.set("seed", String(trace.seed));
       url.searchParams.set("cursor", (cursor * 100).toFixed(1));
+      if (exactTime === undefined) url.searchParams.delete("time_us");
+      else url.searchParams.set("time_us", String(exactTime));
       url.searchParams.set("view", view);
       window.history.replaceState(null, "", url);
     }
-  }, [scenario, trace, actualPolicy, cursor, view]);
+  }, [scenario, trace, actualPolicy, cursor, exactTime, view]);
   if (!scenario || !trace || !run)
     return (
       <div className="state-panel">
@@ -93,9 +123,15 @@ function Workspace({ dataset }: { dataset: Dataset }) {
         scenarios={dataset.scenarios}
         trace={trace}
         policy={actualPolicy}
-        onScenario={setScenarioId}
-        onPolicy={setPolicy}
-        onSeed={setSeed}
+        onScenario={(value) => {
+          setExact(null);
+          setScenarioId(value);
+        }}
+        onPolicy={choosePolicy}
+        onSeed={(value) => {
+          setExact(null);
+          setSeed(value);
+        }}
       />
       <div className="run-heading">
         <h2>
@@ -119,11 +155,11 @@ function Workspace({ dataset }: { dataset: Dataset }) {
         <Tabs.Content value="explore">
           <div className="trace-panels">
             <div className="memory-bay">
-              <MemoryChart run={run} cursor={cursor} onCursor={setCursor} />
+              <MemoryChart run={run} time={time} onCursor={scrub} />
               <div className="scrubber">
                 <label htmlFor="time-cursor">Inspect modeled time</label>
                 <output htmlFor="time-cursor" aria-live="off">
-                  {numeric((cursor * run.makespan_us) / 1e6, 2)} s
+                  {numeric(time / 1e6, 2)} s
                 </output>
                 <input
                   id="time-cursor"
@@ -139,30 +175,39 @@ function Workspace({ dataset }: { dataset: Dataset }) {
                     const tenths =
                       Math.round(cursor * 1000) +
                       cursorKeySteps[event.key] * 10;
-                    setCursor(Math.min(1000, Math.max(0, tenths)) / 1000);
+                    scrub(Math.min(1000, Math.max(0, tenths)) / 1000);
                   }}
-                  aria-valuetext={`${numeric((cursor * run.makespan_us) / 1e6, 2)} seconds modeled`}
-                  onChange={(event) =>
-                    setCursor(Number(event.target.value) / 100)
-                  }
+                  aria-valuetext={`${numeric(time / 1e6, 2)} seconds modeled`}
+                  onChange={(event) => scrub(Number(event.target.value) / 100)}
                 />
                 <span className="sr-only" id="scrubber-keys">
                   Use arrow keys for one percent, Page Up or Down for ten
                   percent, and Home or End to jump to the start or end.
                 </span>
               </div>
+              {transition && (
+                <TransitionReplay
+                  transition={transition}
+                  time={exactTime}
+                  budget={run.budget_blocks}
+                  onFrame={inspectFrame}
+                />
+              )}
             </div>
             <Timeline
               key={`${scenario.id}-${trace.seed}`}
               run={run}
               trace={trace}
-              cursor={cursor}
+              time={time}
+              replayBranch={
+                exactTime !== undefined ? transition?.phase.branch : undefined
+              }
             />
           </div>
           <Comparison
             scenario={scenario}
             policy={actualPolicy}
-            onPolicy={setPolicy}
+            onPolicy={choosePolicy}
           />
         </Tabs.Content>
         <Tabs.Content value="method">

@@ -3,12 +3,13 @@ import { existsSync } from "node:fs";
 import { preview } from "vite";
 
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const executablePath = !process.env.CI && existsSync(chrome) ? chrome : "";
+const channel = !process.env.CI && existsSync(chrome) ? "chrome" : "";
 
 const server = await preview({
-  preview: { host: "127.0.0.1", port: 4173, strictPort: true },
+  preview: { host: "127.0.0.1", port: 0 },
 });
 try {
+  const url = server.resolvedUrls.local[0];
   const code = await new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
@@ -19,7 +20,11 @@ try {
       ],
       {
         stdio: "inherit",
-        env: { ...process.env, FORKCACHE_BROWSER_EXECUTABLE: executablePath },
+        env: {
+          ...process.env,
+          FORKCACHE_BROWSER_CHANNEL: channel,
+          FORKCACHE_TEST_URL: url,
+        },
       },
     );
     child.once("error", reject);

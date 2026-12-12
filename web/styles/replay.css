@@ -1,0 +1,102 @@
+.replay {
+  display: grid;
+  gap: 10px;
+  padding: 14px var(--panel-gap);
+  border-top: 1px solid var(--border);
+}
+.replay-heading,
+.replay-frame-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.replay-heading h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.replay-frame {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 5.25rem;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.replay-frame-title strong {
+  color: var(--text);
+  font-size: 15px;
+}
+.replay-frame-title span,
+.replay-frame p {
+  font: 12px / 1.45 var(--mono);
+}
+.replay-frame .replay-delta {
+  color: var(--chart-budget);
+}
+.replay-strip {
+  display: block;
+  width: 100%;
+  height: 12px;
+  outline: 1px solid var(--border-strong);
+}
+.replay-capacity {
+  fill: var(--surface-inset);
+}
+.replay-resident {
+  fill: var(--chart-resident);
+}
+.replay-increase {
+  fill: var(--chart-budget);
+}
+.replay-strip-wrap[data-playing="true"] .replay-increase {
+  animation: reveal-resident-increase 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes reveal-resident-increase {
+  from {
+    opacity: 0;
+  }
+}
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.replay-controls button {
+  min-width: 58px;
+  min-height: 44px;
+}
+.replay-controls span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.branch-row[data-replay-branch="true"] .branch-name {
+  color: var(--brand);
+  font-weight: 700;
+}
+.branch-row[data-replay-branch="true"] .at-cursor {
+  outline: 1px solid var(--chart-cursor);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .replay-strip-wrap[data-playing="true"] .replay-increase {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .replay-strip {
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+  }
+  .replay-capacity {
+    fill: Canvas;
+  }
+  .replay-resident {
+    fill: CanvasText;
+  }
+  .replay-increase {
+    fill: Highlight;
+  }
+}
