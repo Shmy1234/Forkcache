@@ -36,6 +36,7 @@ explicit interaction. Reduced motion keeps static readings and Step/Reset availa
 Controls are native buttons. All values are available as text independently of the SVG.
 
 The scene uses one timeout for each discrete step. The strip contains at most three SVG
-rectangles, and there is no requestAnimationFrame loop. See [QA](qa.md) for lab evidence.
+rectangles, and there is no requestAnimationFrame loop. `web/e2e/replay.spec.ts` covers
+stepping, deep links, reduced motion, and pausing when the scene leaves the viewport.
 Block-by-block motion, a GPU renderer, and audio would add work without data to support
 more detailed claims.
