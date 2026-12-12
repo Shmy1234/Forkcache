@@ -10,7 +10,8 @@ export default defineConfig({
     ["junit", { outputFile: "artifacts/browser-results.xml" }],
   ],
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: process.env.FORKCACHE_TEST_URL || "http://127.0.0.1:4173",
+    channel: process.env.FORKCACHE_BROWSER_CHANNEL || undefined,
     launchOptions: {
       executablePath: process.env.FORKCACHE_BROWSER_EXECUTABLE || undefined,
     },
