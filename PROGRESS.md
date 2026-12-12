@@ -91,6 +91,39 @@ burst victims once and checks host capacity per eviction.
 - Verification: `pytest -q` passed 76 tests, `ruff check` and `ruff format
   --check` passed on 24 files, strict `mypy` passed on 26 source files.
 
+## Final local release-readiness pass (2026-12-12)
+
+- Trace validation parity (`src/trace.cpp`, `src/forkcache/trace_format.py`):
+  rejected root branches (`parent_id == -1`) with non-zero `fork_tokens` in both
+  C++ and Python, rejected `parent < -1` and trailing fields on branch/step
+  records in C++, and added regression tests in `tests/test_trace_format.py` and
+  `tests/cpp/trace_test.cpp`.
+- Portable bundle instructions (`scripts/package_bundle.py`): added
+  `cd forkcache-portable` to Windows PowerShell and Linux/macOS quick-install
+  instructions in `README.txt` and removed the module docstring flagged by
+  `guard.py diff`.
+- Deterministic CI smoke (`.github/workflows/verify.yml`, protected change):
+  added a Linux `Portable bundle and benchmark smoke` job step that builds the
+  Release simulator, wheels the CLI, packages `forkcache-portable-linux.tar.gz`,
+  extracts into a fresh temp directory, installs offline, and runs `validate`,
+  `replay`, and `benchmark` (`--seeds 2`).
+- Static runtime & release artifact: rebuilt `artifacts/msvc-portable/forkcache_sim.exe`
+  (`dumpbin /imports` confirmed `KERNEL32.dll` only) and packaged
+  `artifacts/release/forkcache-portable-win64.zip` (SHA-256
+  `06B81CDFDD716DB51711202A0F90F33B86298DD9E7CF7685EEFCE79BE4A74301`, also synced
+  to `artifacts/bundle/forkcache-portable-win64.zip`). Clean-directory Windows
+  extraction smoke passed (`validate`, `replay`, `benchmark`).
+- Retired website test coverage: `web/e2e/{accessibility,lab,replay}.spec.ts`
+  were removed with the standalone website; equivalent CLI replay, validation,
+  benchmark, and negative-path behavior is covered by `tests/test_cli.py`,
+  `tests/test_validate.py`, `tests/test_benchmark.py`, and `tests/test_trace_format.py`.
+- Verification: `pytest -q` passed 77/77, `ctest` passed 31/31, `ruff check`
+  and `ruff format --check` passed on 59 files, strict `mypy` passed on 26 files,
+  `guard.py docs` and `guard.py hygiene` passed, `git diff --check origin/main...HEAD`
+  passed (exit 0). Remaining `guard.py diff` findings are only the 3 disclosed
+  protected paths (`.github/workflows/verify.yml`, `package-lock.json`,
+  `pyproject.toml`) and the 3 retired `web/e2e/*.spec.ts` files.
+
 ## Next gate
 
 Run the README commands and full verification in a clean hosted Linux CPU

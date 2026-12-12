@@ -112,6 +112,8 @@ def _validate_branch(branch: Branch, branches: tuple[Branch, ...]) -> None:
         raise TraceFormatError(f"branch {branch.branch_id}: invalid fork tokens")
     if branch.parent_id < -1 or branch.parent_id >= branch.branch_id:
         raise TraceFormatError(f"branch {branch.branch_id}: invalid parent id")
+    if branch.parent_id == -1 and branch.fork_tokens != 0:
+        raise TraceFormatError(f"branch {branch.branch_id}: root branch cannot have fork tokens")
     if branch.parent_id >= 0 and branches[branch.parent_id].start_us > branch.start_us:
         raise TraceFormatError(f"branch {branch.branch_id}: parent starts later")
     if not branch.steps or not isinstance(branch.steps[-1], Decode):

@@ -37,6 +37,7 @@ def test_format_is_stable_text() -> None:
         "forkcache-trace 1\nbranch 0 0 -1 0 16\npause 1 1\n",
         "forkcache-trace 1\nbranch 0 0 -1 0 16\ndecode x\n",
         "forkcache-trace 1\nbranch 0 0 -1 32 16\ndecode 4\n",
+        "forkcache-trace 1\nbranch 0 0 -1 8 16\ndecode 4\n",
         "forkcache-trace 1\nbranch 0 0 -1 0 16\nsleep 4\n",
         "forkcache-trace 1\nbranch 0 0 -1 0 16\ndecode 4\nbranch 1 0 5 0 16\ndecode 4\n",
     ],

@@ -1,5 +1,3 @@
-"""Build a portable offline archive containing the CLI wheel, native simulator, license, and fixtures."""
-
 import argparse
 import sys
 import tarfile
@@ -17,6 +15,7 @@ This archive contains:
 - LICENSE      Project license
 
 Quick install and run (Windows PowerShell):
+  cd forkcache-portable
   python -m venv .venv
   .venv\\Scripts\\python -m pip install --no-index wheel\\forkcache-0.1.0-py3-none-any.whl
   Copy-Item bin\\forkcache_sim.exe .venv\\Scripts\\
@@ -25,6 +24,7 @@ Quick install and run (Windows PowerShell):
   .venv\\Scripts\\forkcache benchmark --config configs\\demo-pressure.conf --seeds 3 --seed-base 1234 --agents 3
 
 Quick install and run (Linux / macOS):
+  cd forkcache-portable
   python3 -m venv .venv
   .venv/bin/python -m pip install --no-index wheel/forkcache-0.1.0-py3-none-any.whl
   cp bin/forkcache_sim .venv/bin/
