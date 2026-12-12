@@ -12,7 +12,8 @@ from forkcache.rng import SplitMix64
 from forkcache.settings import Settings, SettingsError
 from forkcache.simulator import SimulatorError
 from forkcache.simulator_process import SubprocessSimulator
-from forkcache.trace_format import format_trace
+from forkcache.trace_format import TraceFormatError, format_trace
+from forkcache.validate import validate_trace_file
 
 
 def positive_count(value: str) -> int:
@@ -41,6 +42,9 @@ def build_parser(default_seed: int) -> argparse.ArgumentParser:
     compare.add_argument("--config", type=Path, required=True)
     compare.add_argument("--trace", type=Path, required=True)
     compare.add_argument("--json", action="store_true", help="include branch and memory timelines")
+    validate = commands.add_parser("validate", help="validate trace format and determinism")
+    validate.add_argument("--trace", type=Path, required=True)
+    validate.add_argument("--json", action="store_true", help="emit JSON validation report")
     return parser
 
 
@@ -53,13 +57,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser(settings.random_seed).parse_args(argv)
     try:
         write_results(args)
-    except (OSError, UnicodeError, SimulatorError) as problem:
+    except (OSError, UnicodeError, SimulatorError, TraceFormatError) as problem:
         print(f"forkcache: {problem}", file=sys.stderr)
         return 1
     return 0
 
 
 def write_results(args: argparse.Namespace) -> None:
+    if args.command == "validate":
+        print(validate_trace_file(args.trace, args.json))
+        return
     if args.command == "replay":
         print(replay(args.simulator, args.config, args.trace, args.json))
         return

@@ -97,6 +97,8 @@ def _parse_step(parts: list[str], number: int) -> Step:
 
 
 def _validate(branches: tuple[Branch, ...]) -> None:
+    if not branches:
+        raise TraceFormatError("trace is empty")
     for index, branch in enumerate(branches):
         if branch.branch_id != index:
             raise TraceFormatError("branch ids must be 0..n-1 in order")
@@ -108,9 +110,14 @@ def _validate_branch(branch: Branch, branches: tuple[Branch, ...]) -> None:
         raise TraceFormatError(f"branch {branch.branch_id}: invalid prompt or start")
     if not 0 <= branch.fork_tokens <= branch.prompt_tokens:
         raise TraceFormatError(f"branch {branch.branch_id}: invalid fork tokens")
-    if branch.parent_id >= branch.branch_id:
-        raise TraceFormatError(f"branch {branch.branch_id}: parent must have a lower id")
+    if branch.parent_id < -1 or branch.parent_id >= branch.branch_id:
+        raise TraceFormatError(f"branch {branch.branch_id}: invalid parent id")
     if branch.parent_id >= 0 and branches[branch.parent_id].start_us > branch.start_us:
         raise TraceFormatError(f"branch {branch.branch_id}: parent starts later")
     if not branch.steps or not isinstance(branch.steps[-1], Decode):
         raise TraceFormatError(f"branch {branch.branch_id}: last step must be a decode")
+    for step in branch.steps:
+        if isinstance(step, Decode) and step.tokens <= 0:
+            raise TraceFormatError(f"branch {branch.branch_id}: decode tokens must be positive")
+        if isinstance(step, Pause) and (step.actual_us <= 0 or step.expected_us <= 0):
+            raise TraceFormatError(f"branch {branch.branch_id}: pause durations must be positive")
