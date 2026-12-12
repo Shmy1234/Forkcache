@@ -54,6 +54,13 @@ int fail(const std::string& message) {
 }
 
 int main(int argc, char** argv) {
+  for (int index = 1; index < argc; ++index) {
+    const std::string arg = argv[index];
+    if (arg == "--help" || arg == "-h") {
+      std::cout << "usage: forkcache_sim --config FILE --trace FILE --policy NAME\n";
+      return 0;
+    }
+  }
   const auto arguments = parse_arguments(argc, argv);
   if (!arguments) {
     return fail(arguments.error().message);

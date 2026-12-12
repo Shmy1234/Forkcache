@@ -20,20 +20,28 @@ class SubprocessSimulator:
         with tempfile.TemporaryDirectory() as directory:
             trace_path = Path(directory) / "trace.txt"
             trace_path.write_text(trace_text, encoding="utf-8")
-            completed = subprocess.run(
-                [
-                    *self._command,
-                    "--config",
-                    str(self._config_path),
-                    "--trace",
-                    str(trace_path),
-                    "--policy",
-                    policy,
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+            try:
+                completed = subprocess.run(
+                    [
+                        *self._command,
+                        "--config",
+                        str(self._config_path),
+                        "--trace",
+                        str(trace_path),
+                        "--policy",
+                        policy,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+            except FileNotFoundError as error:
+                exe = self._command[0]
+                raise SimulatorError(
+                    f"simulator not found: {exe!r}. Copy forkcache_sim into your venv "
+                    "Scripts/bin directory (e.g. Copy-Item bin\\forkcache_sim.exe "
+                    ".venv\\Scripts\\), set FORKCACHE_SIM, or pass --simulator PATH."
+                ) from error
         if completed.returncode != 0:
             raise SimulatorError(f"simulator exited {completed.returncode}: {completed.stderr}")
         return completed.stdout

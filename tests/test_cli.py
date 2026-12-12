@@ -163,3 +163,22 @@ def test_replay_pair(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None
     output = capsys.readouterr()
     assert not output.out
     assert "budget" in output.err
+
+
+def test_missing_simulator_gives_actionable_diagnostic(capsys: pytest.CaptureFixture[str]) -> None:
+    code = main(
+        [
+            "replay",
+            "--simulator",
+            "definitely_missing_forkcache_sim_binary",
+            "--config",
+            "configs/demo-pressure.conf",
+            "--trace",
+            "examples/seed-1234.trace",
+        ]
+    )
+    assert code == 1
+    output = capsys.readouterr()
+    assert not output.out
+    assert "Copy-Item" in output.err
+    assert "FORKCACHE_SIM" in output.err

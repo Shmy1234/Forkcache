@@ -75,6 +75,22 @@ burst victims once and checks host capacity per eviction.
   --check` passed on 24 files, strict `mypy` passed on 26 source files,
   `guard.py docs` and `guard.py hygiene` passed.
 
+## Portable acceptance fixes (2026-12-12)
+
+- Static MSVC runtime (`CMakeLists.txt`): added `FORKCACHE_STATIC_MSVC_RUNTIME`
+  (`/MT`) and rebuilt `artifacts/msvc-portable/forkcache_sim.exe` in Release.
+  `dumpbin /imports` confirmed only `KERNEL32.dll` (zero `MSVCP140`,
+  `VCRUNTIME140`, `VCRUNTIME140_1`, or `api-ms-win-crt-*` imports).
+- Actionable missing simulator diagnostic (`src/forkcache/simulator_process.py`):
+  `FileNotFoundError` now raises `SimulatorError` pointing to `Copy-Item`,
+  `FORKCACHE_SIM`, or `--simulator PATH` (covered by `test_cli.py`).
+- Native `--help` (`src/main.cpp`): `--help` / `-h` prints usage to stdout and
+  exits `0`.
+- Regenerated `artifacts/bundle/forkcache-portable-win64.zip` (SHA-256
+  `710F51E8DA95E0BD4EF0648CED36665E09C544FDC33B8DF48CBD573676E703AD`).
+- Verification: `pytest -q` passed 76 tests, `ruff check` and `ruff format
+  --check` passed on 24 files, strict `mypy` passed on 26 source files.
+
 ## Next gate
 
 Run the README commands and full verification in a clean hosted Linux CPU

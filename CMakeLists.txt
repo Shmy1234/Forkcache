@@ -7,6 +7,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(FORKCACHE_WERROR "Treat compiler warnings as errors" OFF)
 option(FORKCACHE_BUILD_TESTS "Build the test suite" ON)
+option(FORKCACHE_STATIC_MSVC_RUNTIME "Link MSVC runtime statically (/MT)" OFF)
+
+if(MSVC AND FORKCACHE_STATIC_MSVC_RUNTIME)
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 
 function(forkcache_warnings target)
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
