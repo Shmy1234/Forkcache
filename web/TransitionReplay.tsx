@@ -137,11 +137,13 @@ export function TransitionReplay({
   time,
   budget,
   onFrame,
+  active,
 }: {
   transition: Transition;
   time?: number;
   budget: number;
   onFrame: (time: number) => void;
+  active: boolean;
 }) {
   const { region, visible, reduced, reveal } = useReplayVisibility();
   const [playback, setPlayback] = useState<{
@@ -160,6 +162,7 @@ export function TransitionReplay({
     playback.time === time &&
     !atEnd &&
     visible &&
+    active &&
     !reduced;
   useEffect(() => {
     if (!playing) {

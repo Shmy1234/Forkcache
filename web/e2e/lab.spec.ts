@@ -12,7 +12,7 @@ test("switches policies and seeds using real simulator outputs, and exports JSON
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Keep what runs next." }),
+    page.getByRole("heading", { name: "Trace replay" }),
   ).toBeVisible();
   await page.getByLabel("Retention policy").selectOption("lru");
   const expected = dataset.scenarios[0].traces[0].results.lru!;
@@ -55,7 +55,7 @@ test("handles failed loads, invalid imports, and recovery without losing valid d
     buffer: Buffer.from(JSON.stringify(dataset)),
   });
   await expect(
-    page.getByRole("heading", { name: "Keep what runs next." }),
+    page.getByRole("heading", { name: "Trace replay" }),
   ).toBeVisible();
   await page.getByLabel("Retention policy").selectOption("lru");
   await page.getByRole("tab", { name: "Model & evidence" }).click();
@@ -70,7 +70,7 @@ test("handles failed loads, invalid imports, and recovery without losing valid d
     page.getByRole("tab", { name: "Model & evidence" }),
   ).toHaveAttribute("aria-selected", "true");
   await expect(
-    page.getByRole("heading", { name: "Keep what runs next." }),
+    page.getByRole("heading", { name: "Trace replay" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Dismiss" }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
@@ -101,7 +101,7 @@ test("keeps the mobile layout within the viewport and honors deep links", async 
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/?workload=balanced&policy=prefix&seed=1235&theme=light");
+  await page.goto("/?workload=balanced&policy=prefix&seed=1235");
   await expect(page.getByLabel("Retention policy")).toHaveValue("prefix");
   await expect(page.getByLabel("Trace seed")).toHaveValue("1235");
   expect(
@@ -144,7 +144,7 @@ test("restores the inspected time and evidence tab from the URL", async ({
   await page.getByRole("tab", { name: "Model & evidence" }).click();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Evidence, with its boundaries." }),
+    page.getByRole("heading", { name: "Model & evidence" }),
   ).toBeVisible();
 });
 
@@ -152,7 +152,7 @@ test("keeps all header actions reachable at 320 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Keep what runs next." }),
+    page.getByRole("heading", { name: "Trace replay" }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -293,9 +293,7 @@ test("keeps imported results when the bundled request is still pending", async (
 for (const scenario of dataset.scenarios) {
   test(`round-trips every policy in ${scenario.name}`, async ({ page }) => {
     const trace = scenario.traces.at(-1)!;
-    await page.goto(
-      `/?workload=${scenario.id}&seed=${trace.seed}&theme=light&cursor=62.5`,
-    );
+    await page.goto(`/?workload=${scenario.id}&seed=${trace.seed}&cursor=62.5`);
     const select = page.getByLabel("Retention policy");
     const goodput = page.locator(".primary-stat strong");
     for (const [policy, run] of Object.entries(trace.results)) {
@@ -313,7 +311,6 @@ for (const scenario of dataset.scenarios) {
         String(trace.seed),
       );
       await expect(page.getByRole("slider")).toHaveValue("62.5");
-      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     }
   });
 }
@@ -331,7 +328,6 @@ test("canonicalizes invalid link parameters without dropping the hash", async ({
     policy: "lifecycle",
     seed: "1234",
     cursor: "100.0",
-    theme: "dark",
     view: "explore",
   });
   expect(url.hash).toBe("#main");

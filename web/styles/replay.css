@@ -1,8 +1,13 @@
+.scope-inspectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  border-top: 1px solid var(--border);
+}
 .replay {
   display: grid;
+  align-content: start;
   gap: 10px;
-  padding: 14px var(--panel-gap);
-  border-top: 1px solid var(--border);
+  padding: 16px var(--panel-gap) 18px;
 }
 .replay-heading,
 .replay-frame-title {
@@ -12,25 +17,26 @@
   justify-content: space-between;
   gap: 4px 12px;
 }
-.replay-heading h3 {
+.replay-heading h3,
+.branch-inspector h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 15px;
 }
 .replay-frame {
   display: grid;
   align-content: start;
   gap: 4px;
-  min-height: 5.25rem;
+  min-height: 4.5rem;
   color: var(--text-secondary);
   font-size: 13px;
 }
 .replay-frame-title strong {
   color: var(--text);
-  font-size: 15px;
+  font-size: 14px;
 }
 .replay-frame-title span,
 .replay-frame p {
-  font: 12px / 1.45 var(--mono);
+  font: 12px / 1.5 var(--mono);
 }
 .replay-frame .replay-delta {
   color: var(--chart-budget);
@@ -38,7 +44,7 @@
 .replay-strip {
   display: block;
   width: 100%;
-  height: 12px;
+  height: 10px;
   outline: 1px solid var(--border-strong);
 }
 .replay-capacity {
@@ -51,7 +57,7 @@
   fill: var(--chart-budget);
 }
 .replay-strip-wrap[data-playing="true"] .replay-increase {
-  animation: reveal-resident-increase 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: reveal-resident-increase 160ms var(--ease) both;
 }
 @keyframes reveal-resident-increase {
   from {
@@ -62,41 +68,60 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .replay-controls button {
-  min-width: 58px;
+  min-width: 64px;
   min-height: 44px;
+}
+.replay-controls button:first-child {
+  min-width: 96px;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+.replay-controls button:first-child:hover:not(:disabled) {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+.replay-controls button:first-child:disabled {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-muted);
 }
 .replay-controls span {
   color: var(--text-muted);
   font-size: 13px;
 }
-.branch-row[data-replay-branch="true"] .branch-name {
-  color: var(--brand);
-  font-weight: 700;
+.branch-inspector {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px var(--panel-gap) 18px;
+  border-inline-start: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-secondary);
 }
-.branch-row[data-replay-branch="true"] .at-cursor {
-  outline: 1px solid var(--chart-cursor);
-  outline-offset: 2px;
+.inspector-values {
+  display: grid;
+  gap: 8px;
+  margin: 0;
 }
-@media (prefers-reduced-motion: reduce) {
-  .replay-strip-wrap[data-playing="true"] .replay-increase {
-    animation: none;
-  }
+.inspector-values dt {
+  color: var(--text-muted);
+  font-size: 12px;
 }
-@media (forced-colors: active) {
-  .replay-strip {
-    forced-color-adjust: none;
-    outline-color: CanvasText;
-  }
-  .replay-capacity {
-    fill: Canvas;
-  }
-  .replay-resident {
-    fill: CanvasText;
-  }
-  .replay-increase {
-    fill: Highlight;
-  }
+.inspector-values dd {
+  margin: 2px 0 0;
+  font: 13px / 1.5 var(--mono);
+  color: var(--text);
+}
+.inspector-empty {
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+.inspector-note {
+  color: var(--text-muted);
+  font-size: 12px;
 }

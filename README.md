@@ -84,11 +84,9 @@ To regenerate evidence using an already-built C++ engine: `npm run demo:data`.
 **What to explore:** Open **Memory pressure**, toggle between **LRU** and **Lifecycle-aware**, play or step **Branch transition** (seed 1234, branch 9), scrub the timeline with arrow keys / Home / End, inspect **Low-pressure control**, and export/import full JSON datasets or share deep-link URLs.
 
 <details>
-<summary>Additional captures: Light desktop and Mobile (375 px)</summary>
+<summary>Additional capture: Mobile (390 px)</summary>
 
-![Forkcache lab in light theme](docs/images/dashboard-light.png)
-
-![Forkcache lab on 375px mobile viewport](docs/images/dashboard-mobile.png)
+![Forkcache lab on 390px mobile viewport](docs/images/dashboard-mobile.png)
 
 </details>
 
@@ -101,7 +99,7 @@ sh ./verify --fast
 sh ./verify --full
 ```
 
-Runs Python formatting/lint/strict mypy/pytest, C++20 Release/Debug builds & CTest integration tests, ESLint/Prettier/TypeScript/Vite build, Node dataset contract & README parity tests, and Playwright + axe WCAG AA checks across dark, light, desktop, and mobile layouts (`npm run test:browser` uses local Chrome on Windows and Playwright Chromium in CI). Detailed evidence is in [PROGRESS.md](PROGRESS.md).
+Runs Python formatting/lint/strict mypy/pytest, C++20 Release/Debug builds & CTest integration tests, ESLint/Prettier/TypeScript/Vite build, Node dataset contract & README parity tests, and Playwright + axe WCAG AA checks across desktop and mobile layouts (`npm run test:browser` uses local Chrome on Windows and Playwright Chromium in CI). Detailed evidence is in [PROGRESS.md](PROGRESS.md).
 
 ## Scope & Limitations
 

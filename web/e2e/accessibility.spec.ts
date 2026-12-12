@@ -4,12 +4,10 @@ import type { Page } from "@playwright/test";
 
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const layouts = [
-  { theme: "dark", width: 1440, height: 1050, image: "dashboard" },
-  { theme: "light", width: 1440, height: 1050, image: "dashboard-light" },
-  { theme: "dark", width: 375, height: 812, image: "dashboard-mobile" },
-  { theme: "light", width: 375, height: 812 },
-  { theme: "dark", width: 320, height: 740 },
-  { theme: "light", width: 320, height: 740 },
+  { width: 1440, height: 1050 },
+  { width: 1024, height: 900 },
+  { width: 390, height: 844 },
+  { width: 320, height: 740 },
 ];
 
 async function audit(page: Page, view: string) {
@@ -26,32 +24,23 @@ async function audit(page: Page, view: string) {
   expect(widths.document, `${view} document width`).toBe(widths.viewport);
 }
 
-for (const { theme, width, height, image } of layouts) {
-  test(`passes WCAG AA axe checks at ${width}px in ${theme} mode`, async ({
-    page,
-  }) => {
+for (const { width, height } of layouts) {
+  test(`passes WCAG AA axe checks at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto(`/?theme=${theme}&policy=lifecycle&seed=1234`);
+    await page.goto("/?policy=lifecycle&seed=1234");
     await expect(
       page.getByRole("heading", { name: "Memory over time" }),
     ).toBeVisible();
     await audit(page, "Explore trace");
-    if (image) {
-      await page.screenshot({
-        path: `artifacts/${image}.png`,
-        fullPage: true,
-        animations: "disabled",
-      });
-    }
     await page.getByRole("tab", { name: "Model & evidence" }).click();
     await expect(
-      page.getByRole("heading", { name: "Evidence, with its boundaries." }),
+      page.getByRole("heading", { name: "Model & evidence" }),
     ).toBeVisible();
     await audit(page, "Model & evidence");
   });
 }
 
-test("honors system theme and suppresses the loading animation with reduced motion", async ({
+test("keeps one fixed palette under a light system preference and suppresses the loading animation with reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
@@ -63,8 +52,7 @@ test("honors system theme and suppresses the loading animation with reduced moti
     await gate;
     await route.continue();
   });
-  await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.goto("/?theme=light");
   await expect(page.locator(".loading-line")).toHaveCSS(
     "animation-name",
     "none",
@@ -73,9 +61,11 @@ test("honors system theme and suppresses the loading animation with reduced moti
   await expect(
     page.getByRole("heading", { name: "Memory over time" }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Switch to dark theme" })
-    .press("Enter");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page).toHaveURL(/theme=dark/);
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+  await expect(page.locator("html")).toHaveCSS(
+    "background-color",
+    "rgb(14, 25, 29)",
+  );
+  await expect(page.getByRole("button", { name: /theme/i })).toHaveCount(0);
+  await expect(page).not.toHaveURL(/theme=/);
 });
