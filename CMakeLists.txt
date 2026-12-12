@@ -55,6 +55,13 @@ if(FORKCACHE_BUILD_TESTS)
 
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME cli_replay
+      COMMAND ${CMAKE_COMMAND} -E env PYTHONPATH=${CMAKE_SOURCE_DIR}/src
+        ${Python3_EXECUTABLE} -m forkcache replay
+        --simulator $<TARGET_FILE:forkcache_sim>
+        --config ${CMAKE_SOURCE_DIR}/configs/demo-pressure.conf
+        --trace ${CMAKE_SOURCE_DIR}/examples/seed-1234.trace)
+    set_tests_properties(cli_replay PROPERTIES PASS_REGULAR_EXPRESSION "Tokens saved vs LRU: -?[0-9]+")
     add_test(NAME cli_end_to_end
       COMMAND ${CMAKE_COMMAND} -E env PYTHONPATH=${CMAKE_SOURCE_DIR}/src
         ${Python3_EXECUTABLE} -m forkcache run

@@ -12,6 +12,10 @@ const std::string kValid =
     "branch 0 0 -1 0 96\ndecode 16\npause 1000 900\ndecode 16\n"
     "branch 1 500 0 64 120\ndecode 8\n";
 
+TEST(TraceParseTest, RejectsHeaderWithoutBranches) {
+  EXPECT_FALSE(parse_trace("forkcache-trace 1\n").has_value());
+}
+
 TEST(TraceParseTest, ParsesBranchesAndSteps) {
   auto parsed = parse_trace(kValid);
   ASSERT_TRUE(parsed.has_value());

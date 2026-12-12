@@ -72,5 +72,24 @@ TEST(LifecyclePolicyTest, TreatsOverdueResumesAsImmediateAndBreaksTiesByRefsThen
   EXPECT_EQ(policy("lifecycle")->choose(candidates, context(true)).index, 2U);
 }
 
+
+TEST(BurstTest, PreservesVictimOrderAcrossHostExhaustion) {
+  const std::vector<Candidate> input = {
+      {{1, 1}, 1, 1, 2000}, {{0, 0}, 1, 1, 2000}, {{2, 0}, 0, 3, kNever}};
+  for (const char* name : {"lru", "prefix", "heuristic", "lifecycle"}) {
+    auto strategy = policy(name);
+    auto ordered = input;
+    auto remaining = input;
+    strategy->rank(ordered, ordered.size(), kNow);
+    for (const auto& victim : ordered) {
+      auto state = context(remaining.size() == input.size());
+      auto expected = strategy->choose(remaining, state);
+      EXPECT_EQ(victim.key, remaining[expected.index].key);
+      EXPECT_EQ(strategy->choose({&victim, 1}, state).action, expected.action);
+      remaining.erase(remaining.begin() + static_cast<std::ptrdiff_t>(expected.index));
+    }
+  }
+}
+
 }
 }

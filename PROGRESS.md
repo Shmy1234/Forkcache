@@ -1,34 +1,34 @@
-# PROGRESS
+# Forkcache release readiness
 
-## Current state
+Local work/release-readiness, 2026-12-12. Terminal only. Retired the standalone
+website and its build, tests, generated reports and screenshots. Kept two seeded
+traces, all four simulator policies and the multi-seed runner. The Python replay
+command preserves both native timelines in JSON. The native scheduler ranks
+burst victims once and checks host capacity per eviction.
 
-Forkcache design v5 is on branch `design/v5`, based on `origin/main` at `1c5a97a`.
-No protected paths changed.
+## Local evidence
 
-- Oscilloscope on deep-sea teal palette (`#0E191D` canvas, `#18272B` surface, `#E2F3EE` text,
-  `#5ED7C2` accent, `#31444A` dividers) with one fixed palette and no dark/light theme toggle
-  or `prefers-color-scheme` switching.
-- Timeline-first layout (`web/TraceScope.tsx`): full-width memory occupancy plot with
-  time-locked branch lifecycle lanes directly beneath it sharing the same x-axis and playhead,
-  followed by the time scrubber, Branch transition replay and Branch inspector side by side,
-  the run metric strip, and the Policy comparison table.
-- Responsive layouts verified at 1440px, 1024px, 390px, and 320px with zero horizontal
-  overflow and WCAG AA axe checks passing.
-- Fresh screenshots captured at 1440x900 (`docs/images/dashboard.png`) and 390x844
-  (`docs/images/dashboard-mobile.png`), and the obsolete light-theme screenshot was removed.
+- Before edits, bash ./verify --fast failed in WSL due to missing Python dev
+  tools and CMake/CTest. Used isolated Windows tools instead. No full guard
+  or remote CI pass claimed. The retired package-lock.json is a protected
+  deletion under the template and needs review before integration.
+- Windows, Python 3.11.9, MSVC 19.44, Ninja Release. CMake configured with
+  -Dgtest_force_shared_crt=ON. cmake --build artifacts/msvc -j1 succeeded.
+  ctest --test-dir artifacts/msvc --output-on-failure passed 31/31 including
+  burst victim order, header-only rejection, replay and the multi-seed runner.
+- python -m pytest -q passed 63 tests. Ruff check and format checks passed
+  on src and tests. Strict mypy passed. guard.py docs and hygiene passed.
+- python -m pip wheel . --no-deps produced a Python wheel. Installed offline
+  into an isolated venv. The C++ executable is supplied separately.
+- On examples/seed-1234.trace, demo-pressure.conf simulated 768/768 peak
+  resident blocks for both policies and 57104 vs 0 recomputed tokens (LRU vs
+  lifecycle). demo-roomy.conf simulated 1859/8192 and zero recomputation for
+  both. Checked text and JSON agreement and timeline bounds. Header-only input
+  and a 2 MiB budget returned 1 with stderr and no partial stdout.
+- These are single-fixture simulation results. No hardware or speedup claims.
 
-## Measured verification
+## Next gate
 
-Windows with Python 3.11.9 (`.venv`), Node 26.13.1, and local Google Chrome:
-
-- `guard.py docs`, `guard.py hygiene`, `guard.py diff`: ok.
-- Python: `ruff format --check`, `ruff check`, `mypy` (20 source files), `pytest` (62 passed).
-- Node: `prettier --check`, `eslint`, `tsc --noEmit`, `vite build`, Node data-contract tests
-  (10 passed, including README `## Modeled results` parity with `docs/results.md`), and
-  Playwright + axe browser tests (26 passed across 1440px, 1024px, 390px, and 320px).
-
-## Verification limits
-
-- Native CMake/CTest build was not re-run locally on this frontend-only redesign branch;
-  no C++ or Python engine files changed. GitHub CI runs the full matrix on the PR.
-- Performance evidence remains modeled from synthetic workloads and assumed costs.
+Run the README commands and full verification in a clean hosted Linux CPU
+environment with protected deletion reviewed. No external runs or publishing
+were performed. Run paired seeds before drawing workload-level conclusions.

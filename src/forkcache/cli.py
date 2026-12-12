@@ -7,6 +7,7 @@ from pathlib import Path
 
 from forkcache.experiment import run_experiment
 from forkcache.generator import WorkloadParams, generate_trace
+from forkcache.replay import replay
 from forkcache.rng import SplitMix64
 from forkcache.settings import Settings, SettingsError
 from forkcache.simulator import SimulatorError
@@ -35,6 +36,11 @@ def build_parser(default_seed: int) -> argparse.ArgumentParser:
     run.add_argument("--seed-base", type=int, default=default_seed)
     run.add_argument("--agents", type=positive_count, default=WorkloadParams().agents)
     run.add_argument("--out", type=Path, required=True)
+    compare = commands.add_parser("replay", help="compare lifecycle and LRU on one trace")
+    compare.add_argument("--simulator", nargs="+", default=["forkcache_sim"])
+    compare.add_argument("--config", type=Path, required=True)
+    compare.add_argument("--trace", type=Path, required=True)
+    compare.add_argument("--json", action="store_true", help="include branch and memory timelines")
     return parser
 
 
@@ -47,13 +53,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser(settings.random_seed).parse_args(argv)
     try:
         write_results(args)
-    except (OSError, SimulatorError) as problem:
+    except (OSError, UnicodeError, SimulatorError) as problem:
         print(f"forkcache: {problem}", file=sys.stderr)
         return 1
     return 0
 
 
 def write_results(args: argparse.Namespace) -> None:
+    if args.command == "replay":
+        print(replay(args.simulator, args.config, args.trace, args.json))
+        return
     params = WorkloadParams(agents=args.agents)
     if args.command == "generate":
         trace = generate_trace(SplitMix64(args.seed), params)

@@ -171,21 +171,16 @@ std::optional<Error> Simulator::make_room(std::int64_t needed, const BranchRunti
     return std::nullopt;
   }
   std::vector<Candidate> candidates = build_candidates(branch, now);
-  while (over > 0) {
-    if (candidates.empty()) {
-      return Error{"kv budget is too small for the working set of branch " +
+  if (static_cast<std::size_t>(over) > candidates.size()) {
+    return Error{"kv budget is too small for the working set of branch " +
                    std::to_string(branch.spec->id)};
-    }
+  }
+  policy_.rank(candidates, static_cast<std::size_t>(over), now);
+  for (const auto& victim : std::span(candidates).first(static_cast<std::size_t>(over))) {
     const EvictionContext context{now, 2 * cost_.swap_us(cost_.block_bytes()),
                                   cost_.prefill_us(cost_.block_tokens()),
                                   table_.count(BlockState::kSwapped) < cost_.host_blocks()};
-    const Eviction choice = policy_.choose(candidates, context);
-    if (choice.index >= candidates.size()) {
-      return Error{"policy chose an invalid victim"};
-    }
-    evict(candidates[choice.index].key, choice.action, now);
-    candidates.erase(candidates.begin() + static_cast<std::ptrdiff_t>(choice.index));
-    --over;
+    evict(victim.key, policy_.action(victim, context), now);
   }
   return std::nullopt;
 }

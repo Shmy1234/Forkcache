@@ -36,58 +36,67 @@ TimeUs reuse_gap(const Candidate& candidate, TimeUs now) {
 class LruPolicy final : public Policy {
  public:
   std::string_view name() const override { return "lru"; }
-  Eviction choose(std::span<const Candidate> candidates, const EvictionContext&) const override {
-    return {best_index(candidates, older), EvictAction::kDrop};
-  }
 };
 
 class PrefixRefcountPolicy final : public Policy {
  public:
   std::string_view name() const override { return "prefix"; }
-  Eviction choose(std::span<const Candidate> candidates, const EvictionContext&) const override {
-    const auto less = [](const Candidate& left, const Candidate& right) {
-      return std::tie(left.refs, left.last_use, left.key) <
-             std::tie(right.refs, right.last_use, right.key);
-    };
-    return {best_index(candidates, less), EvictAction::kDrop};
+  bool precedes(const Candidate& left, const Candidate& right, TimeUs) const override {
+    return std::tie(left.refs, left.last_use, left.key) <
+           std::tie(right.refs, right.last_use, right.key);
   }
 };
 
 class RecomputeSwapPolicy final : public Policy {
  public:
   std::string_view name() const override { return "heuristic"; }
-  Eviction choose(std::span<const Candidate> candidates,
-                  const EvictionContext& context) const override {
-    const EvictAction action =
-        swap_is_worthwhile(context) ? EvictAction::kSwap : EvictAction::kDrop;
-    return {best_index(candidates, older), action};
+  EvictAction action(const Candidate&, const EvictionContext& context) const override {
+    return swap_is_worthwhile(context) ? EvictAction::kSwap : EvictAction::kDrop;
   }
 };
 
 class LifecyclePolicy final : public Policy {
  public:
   std::string_view name() const override { return "lifecycle"; }
-  Eviction choose(std::span<const Candidate> candidates,
-                  const EvictionContext& context) const override {
-    const TimeUs now = context.now;
-    const auto less = [now](const Candidate& left, const Candidate& right) {
-      const TimeUs left_gap = reuse_gap(left, now);
-      const TimeUs right_gap = reuse_gap(right, now);
-      if (left_gap != right_gap) {
-        return left_gap > right_gap;
-      }
-      if (left.refs != right.refs) {
-        return left.refs < right.refs;
-      }
-      return older(left, right);
-    };
-    const std::size_t index = best_index(candidates, less);
-    const bool live = candidates[index].refs > 0;
-    const bool swap = live && swap_is_worthwhile(context);
-    return {index, swap ? EvictAction::kSwap : EvictAction::kDrop};
+  bool precedes(const Candidate& left, const Candidate& right, TimeUs now) const override {
+    const TimeUs left_gap = reuse_gap(left, now);
+    const TimeUs right_gap = reuse_gap(right, now);
+    if (left_gap != right_gap) {
+      return left_gap > right_gap;
+    }
+    if (left.refs != right.refs) {
+      return left.refs < right.refs;
+    }
+    return older(left, right);
+  }
+  EvictAction action(const Candidate& victim, const EvictionContext& context) const override {
+    const bool swap = victim.refs > 0 && swap_is_worthwhile(context);
+    return swap ? EvictAction::kSwap : EvictAction::kDrop;
   }
 };
 
+}
+
+bool Policy::precedes(const Candidate& left, const Candidate& right, TimeUs) const {
+  return older(left, right);
+}
+
+EvictAction Policy::action(const Candidate&, const EvictionContext&) const {
+  return EvictAction::kDrop;
+}
+
+Eviction Policy::choose(std::span<const Candidate> candidates, const EvictionContext& context) const {
+  const auto less = [&](const Candidate& a, const Candidate& b) {
+    return precedes(a, b, context.now);
+  };
+  const auto index = best_index(candidates, less);
+  return {index, action(candidates[index], context)};
+}
+
+void Policy::rank(std::span<Candidate> candidates, std::size_t count, TimeUs now) const {
+  const auto less = [&](const Candidate& a, const Candidate& b) { return precedes(a, b, now); };
+  const auto prefix = candidates.first(std::min(count, candidates.size()));
+  std::partial_sort(candidates.begin(), prefix.end(), candidates.end(), less);
 }
 
 Expected<std::unique_ptr<Policy>> make_policy(std::string_view name) {

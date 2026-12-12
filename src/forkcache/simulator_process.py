@@ -9,9 +9,14 @@ from forkcache.simulator import SimResult, SimulatorError, parse_result
 class SubprocessSimulator:
     def __init__(self, command: Sequence[str], config_path: Path) -> None:
         self._command = list(command)
+        if "/" in self._command[0]:
+            self._command[0] = str(Path(self._command[0]).absolute())
         self._config_path = config_path
 
     def run(self, trace_text: str, policy: str) -> SimResult:
+        return parse_result(self.execute(trace_text, policy))
+
+    def execute(self, trace_text: str, policy: str) -> str:
         with tempfile.TemporaryDirectory() as directory:
             trace_path = Path(directory) / "trace.txt"
             trace_path.write_text(trace_text, encoding="utf-8")
@@ -31,4 +36,4 @@ class SubprocessSimulator:
             )
         if completed.returncode != 0:
             raise SimulatorError(f"simulator exited {completed.returncode}: {completed.stderr}")
-        return parse_result(completed.stdout)
+        return completed.stdout

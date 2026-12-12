@@ -116,7 +116,7 @@ Expected<Trace> parse_trace(std::string_view text) {
     }
     trace.branches.back().steps.push_back(step.value());
   }
-  if (!header_seen) {
+  if (!header_seen || trace.branches.empty()) {
     return Error{"trace is empty"};
   }
   if (auto problem = validate(trace)) {
