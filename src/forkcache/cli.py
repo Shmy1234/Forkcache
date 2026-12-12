@@ -5,6 +5,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from forkcache.benchmark import format_benchmark, run_benchmark
 from forkcache.experiment import run_experiment
 from forkcache.generator import WorkloadParams, generate_trace
 from forkcache.replay import replay
@@ -45,6 +46,14 @@ def build_parser(default_seed: int) -> argparse.ArgumentParser:
     validate = commands.add_parser("validate", help="validate trace format and determinism")
     validate.add_argument("--trace", type=Path, required=True)
     validate.add_argument("--json", action="store_true", help="emit JSON validation report")
+    bench = commands.add_parser("benchmark", help="run reproducible paired CPU benchmark")
+    bench.add_argument("--simulator", nargs="+", default=["forkcache_sim"])
+    bench.add_argument("--config", type=Path, required=True)
+    bench.add_argument("--seeds", type=positive_count, default=5)
+    bench.add_argument("--seed-base", type=int, default=default_seed)
+    bench.add_argument("--agents", type=positive_count, default=WorkloadParams().agents)
+    bench.add_argument("--json", action="store_true", help="emit JSON benchmark report")
+    bench.add_argument("--out", type=Path, default=None, help="optional file path for output")
     return parser
 
 
@@ -71,6 +80,15 @@ def write_results(args: argparse.Namespace) -> None:
         print(replay(args.simulator, args.config, args.trace, args.json))
         return
     params = WorkloadParams(agents=args.agents)
+    if args.command == "benchmark":
+        seeds = [args.seed_base + offset for offset in range(args.seeds)]
+        bench_report = run_benchmark(args.simulator, args.config, params, seeds)
+        rendered = format_benchmark(bench_report, args.json)
+        if args.out is not None:
+            args.out.write_text(rendered + "\n", encoding="utf-8")
+        else:
+            print(rendered)
+        return
     if args.command == "generate":
         trace = generate_trace(SplitMix64(args.seed), params)
         args.out.write_text(format_trace(trace), encoding="utf-8")
