@@ -50,6 +50,31 @@ burst victims once and checks host capacity per eviction.
 - Verification: `pytest -q` passed 74 tests, `ruff check` and `ruff format
   --check` passed on 24 files, strict `mypy` passed on 25 source files.
 
+## Round 3 evidence (2026-12-12)
+
+- Simulator auto-discovery: `settings.discover_simulator()` locates a sibling
+  `forkcache_sim[.exe]` next to the venv Python executable (or bundled `bin/`
+  or `PATH`), while honoring explicit `FORKCACHE_SIM`.
+- Portable archive builder (`scripts/package_bundle.py`): packages the offline
+  Python wheel, native CPU simulator, `LICENSE`, `configs/demo-pressure.conf`,
+  `configs/demo-roomy.conf`, `examples/seed-1234.trace`, and `README.txt` into
+  a `.zip` or `.tar.gz` archive.
+- Clean-extract smoke & negative test: built
+  `artifacts/bundle/forkcache-portable-win64.zip`, extracted outside the repo
+  into a fresh temp directory with `FORKCACHE_SIM` unset, installed the wheel
+  offline into `.venv`, copied `bin/forkcache_sim.exe` into `.venv/Scripts/`,
+  and ran `forkcache validate`, `forkcache replay` (LRU 57,104 vs lifecycle 0),
+  and `forkcache benchmark` (2 paired seeds: LRU mean 34,528.0 vs lifecycle 0.0,
+  measured CPU runtime 2.570s) with no `--simulator` flag. Negative test on an
+  empty trace exited 1 with clean stderr.
+- Website cleanup & source build review: confirmed no website files or Node
+  dependencies remain (only generic `[ -f package.json ]` template guards in
+  `verify` / `.github/workflows/verify.yml`). Source CMake/CTest build path
+  preserved.
+- Verification: `pytest -q` passed 75 tests, `ruff check` and `ruff format
+  --check` passed on 24 files, strict `mypy` passed on 26 source files,
+  `guard.py docs` and `guard.py hygiene` passed.
+
 ## Next gate
 
 Run the README commands and full verification in a clean hosted Linux CPU

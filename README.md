@@ -44,3 +44,22 @@ ctest --test-dir build-tests --output-on-failure
 
 The test build fetches GoogleTest 1.15.2. See [architecture](docs/architecture.md)
 for the comparison contract and [specification](docs/spec.md) for modeling assumptions.
+
+## Portable offline archive
+
+Build a self-contained archive with the CLI wheel, native CPU simulator,
+`LICENSE`, demo configs, and `examples/seed-1234.trace`:
+
+```sh
+python -m pip wheel . --no-deps -w dist/wheel
+python scripts/package_bundle.py \
+  --simulator build/forkcache_sim \
+  --wheel dist/wheel/forkcache-0.1.0-py3-none-any.whl \
+  --out dist/forkcache-portable.tar.gz
+```
+
+On Windows, pass `--simulator build/Release/forkcache_sim.exe` and
+`--out dist/forkcache-portable-win64.zip`. After extracting the archive, follow
+its `README.txt` to install the wheel offline into a venv and copy
+`bin/forkcache_sim` into the venv script directory; `forkcache` then discovers
+the sibling simulator automatically without `--simulator` or `FORKCACHE_SIM`.
