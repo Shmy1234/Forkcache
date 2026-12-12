@@ -48,7 +48,11 @@ Branching agents pause for tools and later resume, creating difficult KV-cache r
 - Should real GPU integration follow the simulator release if permitted access becomes available?
 
 ## Local release path
-Use python -m forkcache replay with examples/seed-1234.trace and either demo config.
-The CLI snapshots both inputs, invokes forkcache_sim twice and reports simulated
-LRU minus lifecycle recomputation. JSON retains phase and memory timelines.
-See README.md for packaging and docs/architecture.md for the upstream review.
+Use `forkcache` (or `python -m forkcache`) with `FORKCACHE_SIM` pointing to
+`forkcache_sim`:
+- `forkcache validate --trace examples/seed-1234.trace [--json]`
+- `forkcache replay --config configs/demo-pressure.conf --trace examples/seed-1234.trace [--json]`
+- `forkcache benchmark --config configs/demo-pressure.conf --seeds 3 --seed-base 1234 --agents 3 [--json]`
+The CLI snapshots inputs, separates modeled metrics from measured CPU runtime,
+and emits plain text or JSON. See README.md for packaging and docs/architecture.md
+for the upstream review.

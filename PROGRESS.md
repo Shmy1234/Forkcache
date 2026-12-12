@@ -27,6 +27,29 @@ burst victims once and checks host capacity per eviction.
   and a 2 MiB budget returned 1 with stderr and no partial stdout.
 - These are single-fixture simulation results. No hardware or speedup claims.
 
+## Round 2 evidence (2026-12-12)
+
+- Deterministic trace validation (`forkcache validate --trace ... [--json]`):
+  validates header, branch ordering, parent references, positive step values,
+  non-empty traces, canonical formatting, and deterministic SHA-256 digest.
+  On `examples/seed-1234.trace`: 15 branches, 68 decode / 53 pause steps,
+  49,975 prompt / 16,289 decode tokens, canonical=yes, SHA-256
+  `be84c9c3d190f675ac31ac1b321e89b000a4e989fa9b7f17da495e299bc07c31`.
+- Reproducible paired CPU benchmark suite (`forkcache benchmark`): runs all
+  four policies (`lru`, `prefix`, `heuristic`, `lifecycle`) across paired seeds,
+  separating modeled inference metrics from measured host CPU runtime. On
+  `configs/demo-pressure.conf` with 3 paired seeds (`1234..1236`, 3 agents):
+  mean recomputed tokens were LRU 135,872.0 (stdev 70,447.0), prefix 90,128.0,
+  heuristic 34,970.7, lifecycle 6,138.7 (stdev 9,839.8); tokens saved vs LRU
+  129,733.3 +/- 157,965.2 (95% CI); measured host CPU runtime 5.971s.
+- CLI distribution & packaging: added `[project.scripts]` `forkcache` console
+  entry point and `FORKCACHE_SIM` env setting. Built wheel with
+  `python -m pip wheel . --no-deps`, installed offline into `artifacts/clean`,
+  and verified `forkcache --help`, `validate`, `replay`, `benchmark`, and
+  negative cases (empty trace, invalid `FORKCACHE_SIM`, missing config).
+- Verification: `pytest -q` passed 74 tests, `ruff check` and `ruff format
+  --check` passed on 24 files, strict `mypy` passed on 25 source files.
+
 ## Next gate
 
 Run the README commands and full verification in a clean hosted Linux CPU
