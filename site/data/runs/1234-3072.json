@@ -1,0 +1,22 @@
+{
+  "id": "1234-3072",
+  "seed": 1234,
+  "budget": 3072,
+  "saved": 0,
+  "lru": {
+    "evictions": 323,
+    "drops": 323,
+    "swaps": 0,
+    "tokens": 0,
+    "peak": 3072,
+    "firstDrop": 109218819
+  },
+  "lifecycle": {
+    "evictions": 323,
+    "drops": 323,
+    "swaps": 0,
+    "tokens": 0,
+    "peak": 3072,
+    "firstDrop": 109218819
+  }
+}

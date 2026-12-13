@@ -1,0 +1,22 @@
+{
+  "id": "73-2048",
+  "seed": 73,
+  "budget": 2048,
+  "saved": 212224,
+  "lru": {
+    "evictions": 33457,
+    "drops": 33457,
+    "swaps": 0,
+    "tokens": 455984,
+    "peak": 2048,
+    "firstDrop": 69575898
+  },
+  "lifecycle": {
+    "evictions": 28679,
+    "drops": 20193,
+    "swaps": 8486,
+    "tokens": 243760,
+    "peak": 2048,
+    "firstDrop": 69575898
+  }
+}
