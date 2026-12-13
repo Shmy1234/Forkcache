@@ -4,7 +4,7 @@ import {answer} from '@/server/ai/answer'
 import {grid} from '@/server/runs/queries'
 export async function POST(req:Request){
  const user=await viewer()
- if(!user||new URL(req.headers.get('origin')||'http://invalid').host!==req.headers.get('host'))return new Response('Sign in to ask.',{status:403})
+ if(!user||new URL(req.headers.get('origin')||"http://invalid").host!==req.headers.get('host'))return new Response('Sign in to ask.',{status:403})
  if(!await ipAllowed(req,'ask'))return new Response('Please try again in a minute.',{status:429})
  const data=await req.json().catch(()=>null)
  const run=(await grid()).find(r=>r.id===data?.run)

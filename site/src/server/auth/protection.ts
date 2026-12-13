@@ -8,7 +8,7 @@ export const siteKey=env.TURNSTILE_SECRET_KEY&&env.TURNSTILE_SITE_KEY||''
 export async function verified(response:string){
  if(!siteKey)return true
  if(!response)return false
- const res=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY!,response})})
+ const res=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY!,response})})
  return (await res.json()).success===true
 }
 export function period(){return new Date().toISOString().slice(0,10)}

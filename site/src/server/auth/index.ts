@@ -17,7 +17,7 @@ export const auth=betterAuth({database:drizzleAdapter(db,{provider:'pg',schema})
  if(ctx.path!=='/sign-up/email'&&ctx.path!=='/sign-in/email')return
  if(ctx.request&&!await ipAllowed(ctx.request,ctx.path))throw new APIError('TOO_MANY_REQUESTS',{message:'Please try again in a minute.'})
  if(ctx.path==='/sign-up/email'&&!await verified(ctx.headers?.get('x-challenge')||''))throw new APIError('FORBIDDEN',{message:'Repeat the verification and try again.'})
-})},databaseHooks:{user:{create:{after:async u=>{await provision(u.id)}}}},...(env.RESEND_API_KEY?{emailVerification:{sendOnSignUp:true,sendVerificationEmail:async({user,url})=>{await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:'Forkcache <onboarding@resend.dev>',to:user.email,subject:'Verify your Forkcache email',text:'Verify your email at '+url})})}}}:{})})
+})},databaseHooks:{user:{create:{after:async u=>{await provision(u.id)}}}},...(env.RESEND_API_KEY?{emailVerification:{sendOnSignUp:true,sendVerificationEmail:async({user,url})=>{await fetch("https://api.resend.com/emails",{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:'Forkcache <onboarding@resend.dev>',to:user.email,subject:'Verify your Forkcache email',text:'Verify your email at '+url})})}}}:{})})
 export const viewer=cache(async()=>{
  const session=await auth.api.getSession({headers:await headers()})
  if(session)return session.user
