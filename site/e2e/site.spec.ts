@@ -36,15 +36,15 @@ test('guest demo is read-only and reaches every feature page',async({page})=>{
  await page.getByRole('dialog').getByRole('link',{name:'Budgets'}).click()
  await expect(page).toHaveURL(/\/app\/budgets$/)
 })
-test('the guest AI falls back offline and stops at the daily cap',async({page})=>{
+test('the guest AI falls back offline and enforces the daily cap concurrently',async({page})=>{
  await demo(page)
- const ask=()=>page.evaluate(async()=>{const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:'1234-1536',question:'Why swap?'})});return {status:r.status,text:await r.text()}})
- const first=await ask()
- if(first.status===200)expect(first.text).toContain('1234-1536')
- let last=first
- for(let i=0;i<4&&last.status===200;i++)last=await ask()
- expect(last.status).toBe(429)
- expect(last.text).toContain('Daily limit')
+ const results=await page.evaluate(()=>Promise.all(Array.from({length:5},()=>fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:'1234-1536',question:'Why swap?'})}).then(async r=>({status:r.status,text:await r.text()})))))
+ const ok=results.filter(r=>r.status===200)
+ const capped=results.filter(r=>r.status===429)
+ expect(ok.length).toBeLessThanOrEqual(3)
+ expect(capped.length).toBeGreaterThanOrEqual(2)
+ if(ok[0])expect(ok[0].text).toContain('1234-1536')
+ expect(capped[0].text).toContain('Daily limit')
 })
 test('sign-up saves a replay into a nested folder',async({page})=>{
  await page.goto('/sign-up?run=42-2048')
@@ -68,6 +68,16 @@ test('sign-up saves a replay into a nested folder',async({page})=>{
  await expect(page.getByRole('link',{name:'Trace 42 · 2048 MiB'})).toBeVisible()
  await page.goto('/app')
  await expect(page.getByText('200,768')).toBeVisible()
+ await page.getByRole('button',{name:'Sign out'}).click()
+ await page.waitForURL('**/')
+ await page.goto('/sign-up')
+ await page.getByLabel('Name').fill('Other Builder')
+ await page.getByLabel('Email').fill('o'+Date.now()+'@example.com')
+ await page.getByLabel('Password').fill('correct-horse-9')
+ await page.getByRole('button',{name:'Create account'}).click()
+ await page.waitForURL('**/app')
+ await page.goto('/app/library')
+ await expect(page.getByRole('link',{name:'Pressure'})).toHaveCount(0)
 })
 test('screenshots in both themes',async({browser})=>{
  for(const [device,viewport] of [['desktop',{width:1440,height:900}],['phone',{width:390,height:844}]] as const)for(const theme of ['light','dark']){

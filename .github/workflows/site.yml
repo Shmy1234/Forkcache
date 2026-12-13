@@ -19,9 +19,27 @@ jobs:
   site:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: forkcache_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: site
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/forkcache_ci
+      BETTER_AUTH_SECRET: ci-placeholder-secret-value-0000000000
+      BETTER_AUTH_URL: http://localhost:3237
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,15 +51,17 @@ jobs:
       - run: npm run lint
       - run: npm run types
       - run: npm test
-      - env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://postgres:postgres@127.0.0.1:5432/forkcache_ci' }}
-          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET || 'ci-placeholder-secret-value-0000000000' }}
-          BETTER_AUTH_URL: ${{ secrets.BETTER_AUTH_URL || 'http://localhost:3237' }}
-        run: npm run build
+      - run: npm run migrate
+      - run: npm run seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
       - name: Migrate and seed Neon
-        if: github.event_name != 'pull_request' && secrets.DATABASE_URL != ''
+        if: github.event_name != 'pull_request'
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEON_DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          npm run migrate
-          npm run seed
+          if [ -n "$NEON_DATABASE_URL" ]; then
+            DATABASE_URL="$NEON_DATABASE_URL" npm run migrate
+            DATABASE_URL="$NEON_DATABASE_URL" npm run seed
+          fi

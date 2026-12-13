@@ -17,7 +17,11 @@ export async function consume(key:string,limit:number,window=period()){
  const rows=await db.insert(usage).values({key,period:window}).onConflictDoUpdate({target:[usage.key,usage.period],set:{count:sql`${usage.count}+1`},setWhere:lt(usage.count,limit)}).returning()
  return rows.length===1
 }
-export const ipAllowed=(request:Request,path:string)=>consume(path+sign(request.headers.get('x-vercel-forwarded-for')?.split(',')[0]||'local'),30,new Date().toISOString().slice(0,16))
+export function clientIp(request:Request){
+ const raw=env.VERCEL?request.headers.get('x-vercel-forwarded-for'):env.TRUST_PROXY==='1'?(request.headers.get('cf-connecting-ip')||request.headers.get('x-real-ip')||request.headers.get('x-forwarded-for')):null
+ return raw?.split(',')[0]?.trim()||'local'
+}
+export const ipAllowed=(request:Request,path:string)=>consume(path+sign(clientIp(request)),30,new Date().toISOString().slice(0,16))
 export const cap=(owner:string)=>owner==='guest'?Number(env.GUEST_DAILY_AI_LIMIT||50):20
 export async function remaining(owner:string){
  const [row]=await db.select().from(usage).where(and(eq(usage.key,owner),eq(usage.period,period())))
