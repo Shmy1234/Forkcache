@@ -1,0 +1,2 @@
+import Link from 'next/link'
+export default function Page(){return <article className="prose"><h1>Privacy</h1><p>{'Forkcache stores account details, session cookies, saved replay references, folders and request counters. The theme stays on your device. We use keyed IP hashes for rate limits. Configured sign-in and verification services process requests when used. No analytics are collected.'}</p><Link href="/">Back to Forkcache</Link></article>}

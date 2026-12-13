@@ -1,0 +1,2 @@
+import Link from 'next/link'
+export default function Page(){return <article className="prose"><h1>How Ask AI works</h1><p>{'Ask about evictions in one simulated replay. OpenAI receives your question, the policy rules and that replay’s metrics, without your account or library names. Keep private information out of prompts. Answers can be wrong. Check the linked replay. Accounts get 20 questions per UTC day and guests share ' + (process.env.GUEST_DAILY_AI_LIMIT||50) + '. When disconnected, the site shows a local summary.'}</p><Link href="/">Back to Forkcache</Link></article>}
