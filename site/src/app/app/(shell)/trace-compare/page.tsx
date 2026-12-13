@@ -6,8 +6,8 @@ export default async function Page(){
   const group=rows.filter(v=>v.seed===r.seed)
   const best=group.reduce((a,b)=>a.saved>=b.saved?a:b)
   return <Link className="row" key={r.id} href={'/app/trace-compare/'+r.id}>
-   <span>Trace {r.seed} ? {group.length} budgets</span>
-   <span>Up to {best.saved.toLocaleString('en-US')} fewer recomputed tokens vs LRU ?</span>
+   <span>Trace {r.seed} &middot; {group.length} budgets</span>
+   <span>Up to {best.saved.toLocaleString('en-US')} fewer recomputed tokens vs LRU &rarr;</span>
   </Link>
  })}</>
 }
