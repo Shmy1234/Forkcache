@@ -3,6 +3,15 @@
 Replay a branching agent trace on a CPU and compare simulated KV-cache
 recomputation under lifecycle eviction and LRU.
 
+## Replay results
+
+Across [12 simulated replays](site/data/runs), the largest saving came on
+[trace 73 at 3,072 MiB](site/data/runs/73-3072.json). Lifecycle recomputed
+116,848 tokens versus 350,336 for LRU, saving **233,488 tokens (66.6%)**.
+On [trace 1234 at 1,536 MiB](site/data/runs/1234-1536.json), lifecycle
+recomputed zero tokens versus 57,104 for LRU. At 16,384 MiB both policies
+avoided recomputation on all three traces.
+
 ## Run from a checkout
 
 Use Python 3.11+, CMake 3.20+ and a C++20 compiler. The following shell

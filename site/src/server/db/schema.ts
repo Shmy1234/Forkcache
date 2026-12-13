@@ -1,0 +1,16 @@
+import {pgTable,text,timestamp,boolean,jsonb,integer,primaryKey} from 'drizzle-orm/pg-core'
+import type {Run} from '../runs/catalog'
+const id=()=>text().primaryKey()
+const required=()=>text().notNull()
+const dates=()=>({createdAt:timestamp().defaultNow().notNull(),updatedAt:timestamp().defaultNow().notNull()})
+export const user=pgTable('user',{id:id(),name:required(),email:required().unique(),emailVerified:boolean().default(false).notNull(),image:text(),...dates()})
+const uid=()=>required().references(()=>user.id,{onDelete:'cascade'})
+export const session=pgTable('session',{id:id(),userId:uid(),expiresAt:timestamp().notNull(),token:required().unique(),ipAddress:text(),userAgent:text(),...dates()})
+export const account=pgTable('account',{id:id(),userId:uid(),providerId:required(),accountId:required(),accessToken:text(),refreshToken:text(),idToken:text(),accessTokenExpiresAt:timestamp(),refreshTokenExpiresAt:timestamp(),scope:text(),password:text(),...dates()})
+export const verification=pgTable('verification',{id:id(),identifier:required(),value:required(),expiresAt:timestamp().notNull(),...dates()})
+export const runs=pgTable('runs',{id:id(),data:jsonb().$type<Run>().notNull()})
+export const workspaces=pgTable('workspaces',{id:id(),...dates()})
+const common=()=>({id:id(),owner:required().references(()=>workspaces.id),name:required(),parent:text(),starred:boolean().default(false).notNull(),...dates()})
+export const folders=pgTable('folders',common())
+export const items=pgTable('items',{...common(),run:required().references(()=>runs.id)})
+export const usage=pgTable('usage',{key:required(),period:required(),count:integer().default(1).notNull()},t=>[primaryKey({columns:[t.key,t.period]})])

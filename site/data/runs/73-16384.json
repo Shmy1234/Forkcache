@@ -1,0 +1,22 @@
+{
+  "id": "73-16384",
+  "seed": 73,
+  "budget": 16384,
+  "saved": 0,
+  "lru": {
+    "evictions": 0,
+    "drops": 0,
+    "swaps": 0,
+    "tokens": 0,
+    "peak": 11964,
+    "firstDrop": null
+  },
+  "lifecycle": {
+    "evictions": 0,
+    "drops": 0,
+    "swaps": 0,
+    "tokens": 0,
+    "peak": 11964,
+    "firstDrop": null
+  }
+}
