@@ -131,7 +131,7 @@ td{font-family:var(--mono)}
  .hero:before{background:linear-gradient(90deg,var(--bg),color-mix(in srgb,var(--bg) 72%,transparent) 62%,transparent)}
 }
 @keyframes flow{to{stroke-dashoffset:-99}}
-@keyframes arrive{from{opacity:0;translate:0 10px}}
+@keyframes arrive{from{translate:0 14px;scale:.985}}
 @keyframes draw{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:no-preference){
  .signal{animation:flow 6s linear infinite}
