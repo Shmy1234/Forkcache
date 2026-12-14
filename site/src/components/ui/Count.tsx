@@ -17,5 +17,5 @@ export function Count({value}:{value:number}){
   reduced.addEventListener('change',finish)
   return ()=>{finish();reduced.removeEventListener('change',finish)}
  },[value,label])
- return <span className="count"><span className="sr-only">{label}</span><span aria-hidden="true" ref={ref}>{label}</span></span>
+ return <span className="count" ref={ref}>{label}</span>
 }
