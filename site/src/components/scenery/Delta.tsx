@@ -32,6 +32,7 @@ export function Delta({still=false}:{still?:boolean}){
  {channels.slice(0,4).map(d=><path key={d} d={d} fill="none" stroke="var(--foam)" strokeDasharray="6 9" strokeWidth="2"/>)}
  <rect width="100%" height="100%" filter="url(#grain)" opacity=".12"/>
  <g style={{transform:'translateY(var(--drift,0px))'}}><rect width="100%" height="100%" fill="url(#mist)"/><ellipse cx="370" cy="220" rx="320" ry="106" fill="url(#fog)"/><ellipse cx="966" cy="358" rx="260" ry="96" fill="url(#fog)"/></g>
- {[[705,280],[574,447],[882,386]].map(([x,y])=><g key={x}><circle cx={x} cy={y} r="10" fill="var(--bg)" stroke="var(--ink)" strokeWidth="2"/><circle cx={x} cy={y} r="4" fill="var(--ink)"/></g>)}
+ {!still&&channels.map((d,i)=><path className="signal" key={d} d={d} pathLength="100" fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" strokeDasharray="3 100" style={{animationDelay:[0,1.5,3,1.5,3,4][i]+'s'}}/>)}
+ {[[705,280],[574,447],[882,386]].map(([x,y])=><g key={x}><circle className="junction" cx={x} cy={y} r="10" fill="var(--bg)" stroke="var(--ink)" strokeWidth="2"/><circle cx={x} cy={y} r="4" fill="var(--ink)"/></g>)}
  </svg>
 }

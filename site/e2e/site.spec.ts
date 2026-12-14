@@ -92,3 +92,11 @@ test('screenshots in both themes',async({browser})=>{
  await context.close()
  }
 })
+test('mobile navigation can close without leaving the current page',async({page})=>{
+ await page.setViewportSize({width:390,height:600})
+ await demo(page)
+ await page.getByRole('button',{name:'Toggle menu'}).click()
+ await page.getByRole('button',{name:'Close menu'}).click()
+ await expect(page.locator('aside')).toBeHidden()
+ await expect(page).toHaveURL(/\/app$/)
+})

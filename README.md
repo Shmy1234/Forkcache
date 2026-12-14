@@ -12,6 +12,33 @@ On [trace 1234 at 1,536 MiB](site/data/runs/1234-1536.json), lifecycle
 recomputed zero tokens versus 57,104 for LRU. At 16,384 MiB both policies
 avoided recomputation on all three traces.
 
+## Web explorer
+
+The [site](site) lets you browse every replay, compare budgets per trace and
+ask questions about evictions in a simulated run.
+
+![Homepage with the animated memory delta](docs/images/site-home.png)
+![Dashboard with replay stats](docs/images/site-dashboard.png)
+
+The homepage scenery is a river delta: signals flow along each channel the way
+KV blocks move between kept, swapped and dropped. Dashboard figures count up
+from the seeded replay data, cards and rows reveal in sequence, comparison bars
+draw in and sections fade in on scroll. All motion stops when the system asks
+for reduced motion.
+
+```sh
+cd site
+npm ci
+cp .env.example .env.local
+npm run migrate
+npm run seed
+npm run dev
+```
+
+Fill `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in
+`.env.local`; the AI and sign-in provider keys are optional. The dev server
+runs at http://localhost:3237.
+
 ## Run from a checkout
 
 Use Python 3.11+, CMake 3.20+ and a C++20 compiler. The following shell
