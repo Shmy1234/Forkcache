@@ -103,3 +103,15 @@ td{font-family:var(--mono)}
 .bar nav span{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:opacity .15s!important;animation:none!important}button:active{transform:none}}
+.shell aside{overflow-y:auto}
+.close-menu{display:none}
+.item,.item details,.item a,.toolbar label,.stack>*{min-width:0;max-width:100%}
+.item a,.row,.shell aside small{overflow-wrap:anywhere}
+@media(max-width:780px){
+ .close-menu{display:inline-flex;position:absolute;right:.75rem;top:.65rem}
+ .shell aside{height:100dvh;box-shadow:12px 0 40px #001c2133}
+}
+@media(max-width:480px){
+ th,td{padding:.5rem .35rem;font-size:.87rem}
+ .pair>div{grid-template-columns:5rem 1fr 5rem;gap:.4rem}
+}
