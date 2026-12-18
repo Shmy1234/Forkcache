@@ -3,6 +3,12 @@
 Replay a branching agent trace on a CPU and compare simulated KV-cache
 recomputation under lifecycle eviction and LRU.
 
+## In short
+
+*AI inference memory optimization.* I built Forkcache, a simulator for managing language model memory across multiple conversation branches. I designed a cache policy that considers when paused AI agents may resume, rather than only when memory was last used. In a simulated workload with a roughly three-gigabyte memory budget, my policy reduced the number of recomputed tokens by about sixty-seven percent compared with standard least-recently-used eviction.
+
+**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+
 ## Replay results
 
 Across [12 simulated replays](site/data/runs), the largest saving came on
