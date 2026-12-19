@@ -7,7 +7,7 @@ recomputation under lifecycle eviction and LRU.
 
 *AI inference memory optimization.* I built Forkcache, a simulator for managing language model memory across multiple conversation branches. I designed a cache policy that considers when paused AI agents may resume, rather than only when memory was last used. In a simulated workload with a roughly three-gigabyte memory budget, my policy reduced the number of recomputed tokens by about sixty-seven percent compared with standard least-recently-used eviction.
 
-**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+**Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
 ## Replay results
 
