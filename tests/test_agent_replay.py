@@ -2,7 +2,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from forkcache.agent_replay import KV_BYTES, Config, Policy, replay
+from forkcache.agent_replay import KV_BYTES, Cache, Config, Policy, replay
 from forkcache.agent_trace import Call, runtime_call
 
 
@@ -84,9 +84,58 @@ def test_slow_call_misses_slo() -> None:
 
 def test_lifecycle_preserves_nearer_predicted_return() -> None:
     trace = [
-        Call(t, s, "m", 10, 0, 10)
+        Call(t * 1000, s, "m", 10, 0, 10)
         for t, s in [(0, 1), (90, 0), (100, 0), (101, 1), (102, 2), (103, 0)]
     ]
     config = Config(20, 0, 1)
     assert replay(trace, config, Policy.LRU).recomputed == 10
     assert replay(trace, config, Policy.LIFECYCLE).recomputed == 0
+
+
+@pytest.mark.parametrize(("arrival", "finish"), [(301, 1200), (3000, 3400)])
+def test_overdue_predictions_use_service_clock(arrival: int, finish: int) -> None:
+    trace = [
+        Call(t, s, "m", 10, 0, 10)
+        for t, s in [(0, 0), (100, 1), (200, 0), (300, 1), (arrival, 2), (arrival + 1, 1)]
+    ]
+    result = replay(trace, Config(20, 0, 1), Policy.LIFECYCLE)
+    assert result.hits == 30
+    assert result.elapsed_us == finish
+    assert result.p95_us == max(700, finish - arrival)
+
+
+def test_second_spill_crosses_arrival_prediction() -> None:
+    trace = [
+        Call(t, s, "m", 10, 0, 10) for t, s in [(0, 0), (1000, 2), (1995, 1), (2000, 0), (2500, 1)]
+    ]
+    trace.extend([Call(3000, 3, "m", 20, 0, 0), Call(3001, 1, "m", 10, 0, 10)])
+    config = Config(30, 30, KV_BYTES)
+    cache = Cache(config, Policy.LIFECYCLE)
+    starts = [0, 1000, 1995, 2395, 2500, 3000, 3820]
+    assert [cache.serve(c, t) for c, t in zip(trace, starts, strict=True)] == [
+        400,
+        400,
+        400,
+        0,
+        0,
+        820,
+        0,
+    ]
+    assert cache.history[0, "m"].gap == 2000
+    assert list(cache.host) == [(0, "m"), (2, "m")]
+    result = replay(trace, config, Policy.LIFECYCLE)
+    assert result.hits == 30
+    assert result.swap_out_bytes == 20 * KV_BYTES
+    assert result.swap_in_bytes == 0
+    assert result.elapsed_us == 3820
+    assert result.p95_us == 820
+
+
+def test_idle_time_expires_predictions() -> None:
+    trace = [
+        Call(t, s, "m", 10, 0, 10)
+        for t, s in [(0, 1), (1000, 0), (1500, 0), (1600, 1), (4000, 2), (4001, 1)]
+    ]
+    result = replay(trace, Config(20, 0, 1), Policy.LIFECYCLE)
+    assert result.hits == 30
+    assert result.elapsed_us == 4400

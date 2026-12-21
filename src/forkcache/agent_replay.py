@@ -83,7 +83,7 @@ class Cache:
         self.metrics.swap_out_bytes += size * KV_BYTES
         return cost
 
-    def serve(self, c: Call) -> int:
+    def serve(self, c: Call, start_us: int) -> int:
         key = (c.session, c.model)
         old = self.history.get(key)
         prefix = min(c.cached or 0, old.size if old else 0)
@@ -96,7 +96,7 @@ class Cache:
         occupied = sum(x.size for x in self.device.values()) + entry.size
         delay = 0
         while occupied > self.config.device:
-            delay += self.spill(c.at_us, restored)
+            delay += self.spill(start_us + delay, restored)
             occupied = sum(x.size for x in self.device.values()) + entry.size
         self.device[key] = entry
         m = self.metrics
@@ -121,7 +121,8 @@ def replay(calls: list[Call], config: Config, policy: Policy) -> Metrics:
     finish = calls[0].at_us
     latency = []
     for call in calls:
-        finish = max(finish, call.at_us) + cache.serve(call)
+        start = max(finish, call.at_us)
+        finish = start + cache.serve(call, start)
         latency.append(finish - call.at_us)
     m = cache.metrics
     m.elapsed_us = finish - calls[0].at_us
