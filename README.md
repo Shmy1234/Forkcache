@@ -8,7 +8,8 @@ recomputation under lifecycle eviction and LRU.
 On [14,940 public Copilot calls](docs/agent-replay.md), LRU had lower
 simulated p95 latency and higher goodput than lifecycle and prefix eviction
 in all nine settings. At 80 GiB and 8 GB/s, p95 was **35.09 s for LRU**
-and **45.76 s for lifecycle**. These CPU simulations model whole contexts.
+and **38.02 s for lifecycle**. All policies reserve whole contexts using
+the recorded future completion length, a shared oracle assumption.
 The earlier synthetic branch results below use the C++ block simulator.
 
 **Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.

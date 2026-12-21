@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from forkcache.agent_benchmark import prefix_coverage
 from forkcache.agent_trace import Call, convert, read_archive, runtime_call
 
 
@@ -35,3 +36,22 @@ def test_missing_cache_is_unknown() -> None:
     assert runtime_call(1, 0, dict(model="m", usage=usage)).cached is None
     with pytest.raises(ValueError, match="invalid"):
         runtime_call(1, 0, dict(model="m", usage=dict(usage, prompt_tokens=-1)))
+
+
+def test_prefix_coverage_separates_cold_and_excess_tokens() -> None:
+    calls = [
+        Call(0, 0, "m", 5, 2, 3),
+        Call(1, 0, "n", 8, 0, 2),
+        Call(2, 0, "m", 10, 0, 9),
+        Call(3, 0, "m", 10, 0, 10),
+        Call(4, 1, "m", 10, 0, None),
+    ]
+    assert prefix_coverage(calls) == {
+        "streams": 3,
+        "reported_tokens": 24,
+        "eligible_tokens": 17,
+        "cold_positive_calls": 2,
+        "cold_tokens": 5,
+        "above_previous_calls": 1,
+        "excess_tokens": 2,
+    }

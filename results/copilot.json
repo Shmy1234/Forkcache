@@ -14,6 +14,15 @@
     "accepted": 14940,
     "accepted_sessions": 439
   },
+  "prefix_coverage": {
+    "streams": 468,
+    "reported_tokens": 908958805,
+    "eligible_tokens": 902801556,
+    "cold_positive_calls": 180,
+    "cold_tokens": 3526750,
+    "above_previous_calls": 3188,
+    "excess_tokens": 2630499
+  },
   "prompt_tokens": 1018327377,
   "completion_tokens": 10488328,
   "kv_bytes": 131072,
@@ -36,8 +45,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 32664000,
       "goodput": 0.10218725049462203,
-      "within_slo": 8864,
-      "cpu_ns": 125000000
+      "within_slo": 8864
     },
     {
       "policy": "prefix",
@@ -54,8 +62,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 54624520,
       "goodput": 0.07690558980704237,
-      "within_slo": 6671,
-      "cpu_ns": 125000000
+      "within_slo": 6671
     },
     {
       "policy": "lifecycle",
@@ -64,16 +71,15 @@
       "bytes_per_us": 4000,
       "peak_device": 655358,
       "peak_host": 0,
-      "hits": 780913237,
-      "prefill": 237414140,
-      "recomputed": 121888319,
+      "hits": 823571934,
+      "prefill": 194755443,
+      "recomputed": 79229622,
       "swap_in_bytes": 0,
       "swap_out_bytes": 0,
       "elapsed_us": 86742719440,
-      "p95_us": 45194560,
-      "goodput": 0.08637036109044542,
-      "within_slo": 7492,
-      "cpu_ns": 140625000
+      "p95_us": 35605320,
+      "goodput": 0.09176562657233657,
+      "within_slo": 7960
     },
     {
       "policy": "lru",
@@ -90,8 +96,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 35093103,
       "goodput": 0.09951267444377002,
-      "within_slo": 8632,
-      "cpu_ns": 125000000
+      "within_slo": 8632
     },
     {
       "policy": "prefix",
@@ -108,8 +113,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 54216523,
       "goodput": 0.07717074174311822,
-      "within_slo": 6694,
-      "cpu_ns": 140625000
+      "within_slo": 6694
     },
     {
       "policy": "lifecycle",
@@ -117,17 +121,16 @@
       "host": 1310720,
       "bytes_per_us": 8000,
       "peak_device": 655358,
-      "peak_host": 1310720,
-      "hits": 780913237,
-      "prefill": 116775070,
-      "recomputed": 1249249,
-      "swap_in_bytes": 15812404183040,
-      "swap_out_bytes": 24149968683008,
+      "peak_host": 1310678,
+      "hits": 822461332,
+      "prefill": 116668624,
+      "recomputed": 1142803,
+      "swap_in_bytes": 10380564365312,
+      "swap_out_bytes": 18157804584960,
       "elapsed_us": 86742719440,
-      "p95_us": 45764035,
-      "goodput": 0.0860014540489486,
-      "within_slo": 7460,
-      "cpu_ns": 125000000
+      "p95_us": 38019600,
+      "goodput": 0.0908433589685945,
+      "within_slo": 7880
     },
     {
       "policy": "lru",
@@ -144,8 +147,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 29857760,
       "goodput": 0.103063404718177,
-      "within_slo": 8940,
-      "cpu_ns": 109375000
+      "within_slo": 8940
     },
     {
       "policy": "prefix",
@@ -162,8 +164,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 33712624,
       "goodput": 0.09699949522357285,
-      "within_slo": 8414,
-      "cpu_ns": 125000000
+      "within_slo": 8414
     },
     {
       "policy": "lifecycle",
@@ -171,17 +172,16 @@
       "host": 1310720,
       "bytes_per_us": 32000,
       "peak_device": 655358,
-      "peak_host": 1310720,
-      "hits": 780913237,
-      "prefill": 116775070,
-      "recomputed": 1249249,
-      "swap_in_bytes": 15812404183040,
-      "swap_out_bytes": 24149968683008,
+      "peak_host": 1310673,
+      "hits": 806473351,
+      "prefill": 116671146,
+      "recomputed": 1145325,
+      "swap_in_bytes": 12475810447360,
+      "swap_out_bytes": 20433239015424,
       "elapsed_us": 86742719440,
-      "p95_us": 32142587,
-      "goodput": 0.09935127761311514,
-      "within_slo": 8618,
-      "cpu_ns": 140625000
+      "p95_us": 30759962,
+      "goodput": 0.10025048852676367,
+      "within_slo": 8696
     },
     {
       "policy": "lru",
@@ -198,8 +198,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 28474840,
       "goodput": 0.10412401246248039,
-      "within_slo": 9032,
-      "cpu_ns": 125000000
+      "within_slo": 9032
     },
     {
       "policy": "prefix",
@@ -216,26 +215,24 @@
       "elapsed_us": 86742719440,
       "p95_us": 55812320,
       "goodput": 0.07916514543621046,
-      "within_slo": 6867,
-      "cpu_ns": 109375000
+      "within_slo": 6867
     },
     {
       "policy": "lifecycle",
       "device": 1310720,
       "host": 1310720,
       "bytes_per_us": 4000,
-      "peak_device": 1310709,
+      "peak_device": 1310711,
       "peak_host": 0,
-      "hits": 818481048,
-      "prefill": 199846329,
-      "recomputed": 84320508,
+      "hits": 845761451,
+      "prefill": 172565926,
+      "recomputed": 57040105,
       "swap_in_bytes": 0,
       "swap_out_bytes": 0,
       "elapsed_us": 86742719440,
-      "p95_us": 38307400,
-      "goodput": 0.09098169910915581,
-      "within_slo": 7892,
-      "cpu_ns": 156250000
+      "p95_us": 33870400,
+      "goodput": 0.09478605297459188,
+      "within_slo": 8222
     },
     {
       "policy": "lru",
@@ -252,8 +249,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 30300440,
       "goodput": 0.10187598517835908,
-      "within_slo": 8837,
-      "cpu_ns": 125000000
+      "within_slo": 8837
     },
     {
       "policy": "prefix",
@@ -270,26 +266,24 @@
       "elapsed_us": 86742719440,
       "p95_us": 53179569,
       "goodput": 0.07941876902723953,
-      "within_slo": 6889,
-      "cpu_ns": 125000000
+      "within_slo": 6889
     },
     {
       "policy": "lifecycle",
       "device": 1310720,
       "host": 1310720,
       "bytes_per_us": 8000,
-      "peak_device": 1310709,
-      "peak_host": 1310683,
-      "hits": 818481048,
-      "prefill": 116343855,
-      "recomputed": 818034,
-      "swap_in_bytes": 10944836272128,
-      "swap_out_bytes": 17749306245120,
+      "peak_device": 1310711,
+      "peak_host": 1310633,
+      "hits": 843542493,
+      "prefill": 116351144,
+      "recomputed": 825323,
+      "swap_in_bytes": 7659027169280,
+      "swap_out_bytes": 13823841927168,
       "elapsed_us": 86742719440,
-      "p95_us": 39792883,
-      "goodput": 0.09041681020186379,
-      "within_slo": 7843,
-      "cpu_ns": 156250000
+      "p95_us": 35452088,
+      "goodput": 0.0931951413581368,
+      "within_slo": 8084
     },
     {
       "policy": "lru",
@@ -306,8 +300,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 28989560,
       "goodput": 0.1036859353507029,
-      "within_slo": 8994,
-      "cpu_ns": 140625000
+      "within_slo": 8994
     },
     {
       "policy": "prefix",
@@ -324,26 +317,24 @@
       "elapsed_us": 86742719440,
       "p95_us": 32611926,
       "goodput": 0.09772578096151974,
-      "within_slo": 8477,
-      "cpu_ns": 125000000
+      "within_slo": 8477
     },
     {
       "policy": "lifecycle",
       "device": 1310720,
       "host": 1310720,
       "bytes_per_us": 32000,
-      "peak_device": 1310709,
+      "peak_device": 1310711,
       "peak_host": 1310683,
-      "hits": 818481048,
-      "prefill": 116343855,
-      "recomputed": 818034,
-      "swap_in_bytes": 10944836272128,
-      "swap_out_bytes": 17749306245120,
+      "hits": 833726976,
+      "prefill": 116343792,
+      "recomputed": 817971,
+      "swap_in_bytes": 8946530254848,
+      "swap_out_bytes": 15391778275328,
       "elapsed_us": 86742719440,
-      "p95_us": 30635307,
-      "goodput": 0.10076926405386859,
-      "within_slo": 8741,
-      "cpu_ns": 187500000
+      "p95_us": 29695792,
+      "goodput": 0.10127651123592674,
+      "within_slo": 8785
     },
     {
       "policy": "lru",
@@ -360,8 +351,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 28324880,
       "goodput": 0.10428540929313525,
-      "within_slo": 9046,
-      "cpu_ns": 171875000
+      "within_slo": 9046
     },
     {
       "policy": "prefix",
@@ -378,26 +368,24 @@
       "elapsed_us": 86742719440,
       "p95_us": 46326000,
       "goodput": 0.08407622042613701,
-      "within_slo": 7293,
-      "cpu_ns": 171875000
+      "within_slo": 7293
     },
     {
       "policy": "lifecycle",
       "device": 2621440,
       "host": 1310720,
       "bytes_per_us": 4000,
-      "peak_device": 2621436,
+      "peak_device": 2621424,
       "peak_host": 0,
-      "hits": 829928691,
-      "prefill": 188398686,
-      "recomputed": 72872865,
+      "hits": 848423823,
+      "prefill": 169903554,
+      "recomputed": 54377733,
       "swap_in_bytes": 0,
       "swap_out_bytes": 0,
       "elapsed_us": 86742719440,
-      "p95_us": 40097160,
-      "goodput": 0.09320666970318356,
-      "within_slo": 8085,
-      "cpu_ns": 250000000
+      "p95_us": 33676720,
+      "goodput": 0.09543164029721132,
+      "within_slo": 8278
     },
     {
       "policy": "lru",
@@ -414,8 +402,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 30108760,
       "goodput": 0.10274061105686727,
-      "within_slo": 8912,
-      "cpu_ns": 156250000
+      "within_slo": 8912
     },
     {
       "policy": "prefix",
@@ -432,26 +419,24 @@
       "elapsed_us": 86742719440,
       "p95_us": 47266560,
       "goodput": 0.0839839936657628,
-      "within_slo": 7285,
-      "cpu_ns": 156250000
+      "within_slo": 7285
     },
     {
       "policy": "lifecycle",
       "device": 2621440,
       "host": 1310720,
       "bytes_per_us": 8000,
-      "peak_device": 2621436,
-      "peak_host": 1310675,
-      "hits": 829928691,
-      "prefill": 116063190,
-      "recomputed": 537369,
-      "swap_in_bytes": 9481158131712,
-      "swap_out_bytes": 15374003863552,
+      "peak_device": 2621424,
+      "peak_host": 1310716,
+      "hits": 851192459,
+      "prefill": 116030692,
+      "recomputed": 504871,
+      "swap_in_bytes": 6698333110272,
+      "swap_out_bytes": 12294770524160,
       "elapsed_us": 86742719440,
-      "p95_us": 39813698,
-      "goodput": 0.09254955403551733,
-      "within_slo": 8028,
-      "cpu_ns": 203125000
+      "p95_us": 34862068,
+      "goodput": 0.09449784434842247,
+      "within_slo": 8197
     },
     {
       "policy": "lru",
@@ -468,8 +453,7 @@
       "elapsed_us": 86742719440,
       "p95_us": 28927761,
       "goodput": 0.10404331404715296,
-      "within_slo": 9025,
-      "cpu_ns": 203125000
+      "within_slo": 9025
     },
     {
       "policy": "prefix",
@@ -486,26 +470,53 @@
       "elapsed_us": 86742719440,
       "p95_us": 31495350,
       "goodput": 0.09900542726171187,
-      "within_slo": 8588,
-      "cpu_ns": 156250000
+      "within_slo": 8588
     },
     {
       "policy": "lifecycle",
       "device": 2621440,
       "host": 1310720,
       "bytes_per_us": 32000,
-      "peak_device": 2621436,
-      "peak_host": 1310675,
-      "hits": 829928691,
-      "prefill": 116063190,
-      "recomputed": 537369,
-      "swap_in_bytes": 9481158131712,
-      "swap_out_bytes": 15374003863552,
+      "peak_device": 2621426,
+      "peak_host": 1310681,
+      "hits": 843325716,
+      "prefill": 115922591,
+      "recomputed": 396770,
+      "swap_in_bytes": 7743611863040,
+      "swap_out_bytes": 13475664494592,
       "elapsed_us": 86742719440,
-      "p95_us": 30582426,
-      "goodput": 0.10125345454583318,
-      "within_slo": 8783,
-      "cpu_ns": 187500000
+      "p95_us": 29960315,
+      "goodput": 0.10178375841798487,
+      "within_slo": 8829
     }
+  ],
+  "cpu_ns": [
+    109375000,
+    109375000,
+    125000000,
+    93750000,
+    109375000,
+    109375000,
+    125000000,
+    125000000,
+    125000000,
+    109375000,
+    109375000,
+    156250000,
+    125000000,
+    125000000,
+    109375000,
+    109375000,
+    109375000,
+    125000000,
+    125000000,
+    140625000,
+    140625000,
+    125000000,
+    140625000,
+    140625000,
+    140625000,
+    171875000,
+    156250000
   ]
 }
