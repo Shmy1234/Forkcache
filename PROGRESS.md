@@ -1,13 +1,16 @@
 # Forkcache progress
 
-## Current state, 13 December 2026
+## 21 December 2026
 
-- Released v0.1.0 on `main`. Engine and CLI are unchanged. Linux verify passed. Windows Debug hit MSVC span assertions. Release passed 29 tests and both CLI checks.
-- Branch `redesign/site` adds the Next.js 16 replay explorer in `site/` with Better Auth, Neon/Postgres via Drizzle, a 12-run seeded library from `build/Release/forkcache_sim.exe`, guest and personal workspaces, Replays, Trace compare, Budgets, Install and CLI, a grounded eviction copilot, river-delta fog scenery, and CI in `.github/workflows/site.yml`.
-- Local site gate passes: ESLint, TypeScript, Vitest (3/3), production build, Playwright + axe (5/5, 0 serious/critical), Lighthouse home 96/100 (performance/accessibility), and 8 desktop/phone light/dark screenshots in `site/docs/screenshots/`.
-- Run `./verify --fast` before each commit and `./verify --full` before a pull request.
-- Older session notes were removed to keep this file short. Read them with `git log -p -- PROGRESS.md`.
+Issue #17 corrects the eviction clock in the #15 Copilot replay on PR #16.
+Rank at service start plus elapsed writes. Keep arrival history for predictions.
+[Protocol and replication](docs/agent-replay.md) are frozen on June 7.
+Two runs matched across [27 cells](results/copilot.json) excluding CPU time.
+A separate timeline calculation matched latency, goodput, transfers and token
+accounting for every cell. LRU still won all nine settings. At 80 GiB and
+8 GB/s p95 was 35.09 s for LRU and 38.02 s for lifecycle.
 
-## Next
-
-- Owner handles merge and release. Configure Neon/OpenAI/OAuth/Turnstile/Resend secrets at deploy time.
+Completion lengths are a shared oracle. Lengths cannot prove prefix identity.
+No other dates or live runtimes tested. The C++ simulator remains synthetic.
+Request independent verification of the pushed head before owner review.
+Run ./verify --fast before commits and ./verify --full before pushing.
