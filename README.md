@@ -5,11 +5,15 @@ recomputation under lifecycle eviction and LRU.
 
 ## In short
 
-*AI inference memory optimization.* I built Forkcache, a simulator for managing language model memory across multiple conversation branches. I designed a cache policy that considers when paused AI agents may resume, rather than only when memory was last used. In a simulated workload with a roughly three-gigabyte memory budget, my policy reduced the number of recomputed tokens by about sixty-seven percent compared with standard least-recently-used eviction.
+On [14,940 public Copilot calls](docs/agent-replay.md), LRU had lower
+simulated p95 latency and higher goodput than lifecycle and prefix eviction
+in all nine settings. At 80 GiB and 8 GB/s, p95 was **35.09 s for LRU**
+and **45.76 s for lifecycle**. These CPU simulations model whole contexts.
+The earlier synthetic branch results below use the C++ block simulator.
 
 **Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
-## Replay results
+## Synthetic replay results
 
 Across [12 simulated replays](site/data/runs), the largest saving came on
 [trace 73 at 3,072 MiB](site/data/runs/73-3072.json). Lifecycle recomputed
