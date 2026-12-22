@@ -49,6 +49,10 @@ def build_bundle(repo_root: Path, simulator: Path, wheel: Path, out: Path) -> Pa
         if not src.is_file():
             raise FileNotFoundError(f"missing bundle input: {src}")
 
+    with zipfile.ZipFile(wheel) as package:
+        if any(name.lower().endswith((".a", ".lib")) for name in package.namelist()):
+            raise ValueError("static library in wheel, rebuild from a clean source directory")
+
     out.parent.mkdir(parents=True, exist_ok=True)
     prefix = "forkcache-portable"
     if out.suffix == ".zip":

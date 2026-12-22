@@ -1,54 +1,67 @@
 # Forkcache
 
-Replay a branching agent trace on a CPU and compare simulated KV-cache
-recomputation under lifecycle eviction and LRU.
+When memory fills up, should a branching agent keep the KV blocks it used
+most recently or the ones it expects to resume soonest? Forkcache compares
+these choices on a CPU. **LRU won the held-out simulation.** Lifecycle
+saved work on some synthetic traces, with no demonstrated production speedup.
 
-## In short
+## What the evidence shows
 
-On [14,940 public Copilot calls](docs/agent-replay.md), LRU had lower
-simulated p95 latency and higher goodput than lifecycle and prefix eviction
-in all nine settings. At 80 GiB and 8 GB/s, p95 was **35.09 s for LRU**
-and **38.02 s for lifecycle**. All policies reserve whole contexts using
-the recorded future completion length, a shared oracle assumption.
-The earlier synthetic branch results below use the C++ block simulator.
+- **[Held-out Copilot replay](docs/held-out.md)**. LRU had lower simulated
+  p95 latency and higher goodput than both lifecycle and prefix eviction
+  in all 81 paired settings per challenger across three June shards.
+  Compare within a shard. A July 2 call stretches the June 3 window to
+  nearly 30 days, depressing frozen LRU goodput to 0.00372 calls/s at
+  80 GiB and 4 GB/s. The [June 7 development replay](docs/agent-replay.md)
+  reserves whole contexts using future completion lengths.
+- **[Synthetic block simulation](site/data/runs)**. Across 12 replays the
+  largest saving was [trace 73 at 3,072 MiB](site/data/runs/73-3072.json).
+  Lifecycle recomputed 116,848 tokens versus LRU's 350,336, saving
+  233,488 (66.6%). On [trace 1234 at 1,536 MiB](site/data/runs/1234-1536.json)
+  it recomputed zero versus 57,104. Both reached zero at 16,384 MiB on all
+  three traces.
+- **[Measured CPU inference](docs/cpu-kv.md)**. On a tiny untrained GPT-2,
+  lifecycle knew exact future reuse and reused 96 tokens per pass versus
+  LRU's 32. It was slower in 4/9 published pairs and 5/9 in an
+  [independent rerun](docs/offline.md#cpu-cross-check). The median ranking
+  reversed. Neither run measures GPU serving or prediction errors.
 
-**Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
+The [source audit](docs/architecture.md) traces vLLM's free block queue
+and SGLang's radix leaf eviction. Forkcache counts shared blocks once and
+ranks eligible victims by expected wait, references and age. It models
+swap versus recomputation locally without integrating either runtime.
 
-## Synthetic replay results
-
-Across [12 simulated replays](site/data/runs), the largest saving came on
-[trace 73 at 3,072 MiB](site/data/runs/73-3072.json). Lifecycle recomputed
-116,848 tokens versus 350,336 for LRU, saving **233,488 tokens (66.6%)**.
-On [trace 1234 at 1,536 MiB](site/data/runs/1234-1536.json), lifecycle
-recomputed zero tokens versus 57,104 for LRU. At 16,384 MiB both policies
-avoided recomputation on all three traces.
+[Build and check the Windows ZIP offline](docs/offline.md) or
+[run from a checkout](#run-from-a-checkout). The [historical walkthrough](docs/media/walkthrough.mp4)
+covers the explorer and earlier work ([captions](docs/media/walkthrough.srt),
+[credits](docs/media/walkthrough-credits.md)).
 
 ## Web explorer
 
-The [site](site) lets you browse every replay, compare budgets per trace and
-ask questions about evictions in a simulated run.
+The [site](site) compares seeded synthetic replays. With Node.js, npm and
+a disposable local PostgreSQL database, run the following from the repo.
 
 ![Homepage with the animated memory delta](docs/images/site-home.png)
 ![Dashboard with replay stats](docs/images/site-dashboard.png)
 
-The homepage scenery is a river delta: signals flow along each channel the way
-KV blocks move between kept, swapped and dropped. Dashboard figures count up
-from the seeded replay data, cards and rows reveal in sequence, comparison bars
-draw in and sections fade in on scroll. All motion stops when the system asks
-for reduced motion.
-
 ```sh
 cd site
 npm ci
-cp .env.example .env.local
+cp .env.example .env
+```
+
+Set `DATABASE_URL` for the local database, a random `BETTER_AUTH_SECRET`
+and `BETTER_AUTH_URL=http://localhost:3237` in `.env`. Both migration and
+seed scripts read `.env`. With only `.env.local`, migration fails with
+`url: undefined`. Leave provider keys empty for recorded answers.
+
+```sh
 npm run migrate
 npm run seed
 npm run dev
 ```
 
-Fill `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in
-`.env.local`; the AI and sign-in provider keys are optional. The dev server
-runs at http://localhost:3237.
+Open http://localhost:3237 and choose **Try the demo** for read-only access.
 
 ## Run from a checkout
 
@@ -75,7 +88,7 @@ Positive saved_tokens means lifecycle recomputed fewer tokens. Negative values
 mean LRU recomputed fewer. JSON includes both complete runs. Inspect phases by
 branch and start_us/end_us, and memory by time_us to follow resident, swapped
 and dropped blocks. Multiply resident blocks by block_bytes for simulated bytes.
-All reported times and costs are modeled. No model weights, GPU or account are required.
+Replay times and costs are modeled. No model weights, GPU or account are required.
 
 ## More traces and tests
 
@@ -94,8 +107,10 @@ for the comparison contract and [specification](docs/spec.md) for modeling assum
 
 ## Portable offline archive
 
-Build a self-contained archive with the CLI wheel, native CPU simulator,
-`LICENSE`, demo configs, and `examples/seed-1234.trace`:
+Build the archive from the checkout after compiling the simulator. Setuptools
+uses a fresh temporary directory for each build, so native test libraries can stay in
+`build/lib`. The archive includes the wheel, native CPU simulator, license,
+demo configs and `examples/seed-1234.trace`.
 
 ```sh
 python -m pip wheel . --no-deps -w dist/wheel
