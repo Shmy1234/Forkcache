@@ -2,15 +2,15 @@
 
 ## 21 December 2026
 
-Issue #23 adds an opt-in [CPU KV experiment](docs/cpu-kv.md) on top of
-59f481a. Protocol 88e6b8b fixes the branch schedule, model and oracle.
-Four focused checks exercise actual model inputs, native policy victims,
-invalid state, recovery and wrong-prefix detection. All 243 measured
-requests matched uncached logits within tolerance and exact greedy IDs.
-Lifecycle reused 96 tokens versus LRU's 32 per pass but lost four of
-nine timing pairs. The model is untrained and assumes known resumes.
+Issue #25 on 90ec4a2 checks the [offline Windows ZIP](docs/offline.md).
+Use a separate source export for the wheel. The bundler rejects static
+libraries left by CMake. Both replay profiles matched native JSON and
+recovered after bad traces and missing engines. All 12 benchmark rows
+matched direct metrics. Use site/.env for migrations, seed and Next.js.
+Both guest tests passed on disposable local PostgreSQL 18.
 
-Use the isolated Windows commands in the report. Keep the default
-environment, [held-out evidence](docs/held-out.md) and simulator separate.
-Use Zig 0.13, Ninja and local GoogleTest 1.15.2 in disconnected mode.
+Keep [held-out simulation](docs/held-out.md), synthetic traces and
+[optional CPU inference](docs/cpu-kv.md) separate. Lifecycle lost 4/9
+published and 5/9 independent CPU timing pairs despite exact future use.
+Use Ninja, Zig 0.13 and disconnected GoogleTest 1.15.2 for verification.
 Run ./verify --fast before commits and ./verify --full before push.
