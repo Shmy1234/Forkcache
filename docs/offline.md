@@ -7,16 +7,15 @@ needs Python with pip and venv and a trusted binary for the target OS.
 ## Build in PowerShell
 
 Follow the [Release build](../README.md#run-from-a-checkout) with a fresh
-build directory (here `artifacts/25-release`). Export committed Python
-sources separately. CMake can leave GoogleTest libraries in `build/lib`,
-which setuptools also packages. The bundler rejects .a and .lib entries.
+build directory (here `artifacts/25-release`). Run from the checkout with
+`setup.py` present. Each build uses a fresh temporary directory, separate
+from GoogleTest archives in `build/lib`. The bundler rejects .a and .lib
+entries. To test repeated wheel builds with both file types present, run
+`python scripts/test_wheel.py` with pip and access to build dependencies.
 
 ```powershell
-$root = Join-Path $env:TEMP 'Forkcache proof'
-New-Item -ItemType Directory "$root/source"
-git archive -o "$root/source.tar" HEAD pyproject.toml src LICENSE
-tar -xf "$root/source.tar" -C "$root/source"
-python -m pip wheel "$root/source" --no-deps -w "$root/wheel"
+$root = Join-Path $env:TEMP ("Forkcache proof " + [guid]::NewGuid())
+python -m pip wheel . --no-deps -w "$root/wheel"
 python scripts/package_bundle.py --simulator artifacts/25-release/forkcache_sim.exe --wheel "$root/wheel/forkcache-0.1.0-py3-none-any.whl" --out "$root/forkcache-win64.zip"
 Get-FileHash "$root/forkcache-win64.zip","$root/wheel/*.whl",artifacts/25-release/forkcache_sim.exe
 ```

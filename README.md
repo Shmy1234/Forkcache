@@ -107,8 +107,10 @@ for the comparison contract and [specification](docs/spec.md) for modeling assum
 
 ## Portable offline archive
 
-From a clean source tree without test libraries in `build/lib`, build an archive with the CLI wheel, native CPU simulator,
-`LICENSE`, demo configs, and `examples/seed-1234.trace`:
+Build the archive from the checkout after compiling the simulator. Setuptools
+uses a fresh temporary directory for each build, so native test libraries can stay in
+`build/lib`. The archive includes the wheel, native CPU simulator, license,
+demo configs and `examples/seed-1234.trace`.
 
 ```sh
 python -m pip wheel . --no-deps -w dist/wheel
