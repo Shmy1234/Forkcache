@@ -104,15 +104,20 @@ def convert(records: Iterable[Record]) -> tuple[list[Call], Counter[str]]:
 
 
 def read_archive(path: Path) -> tuple[list[Call], Counter[str]]:
+    return convert(archive_records(path, SHA256, MEMBER))
+
+
+def archive_records(path: Path, digest: str, name: str) -> Iterable[Record]:
     with path.open("rb") as source:
-        if hashlib.file_digest(source, "sha256").hexdigest() != SHA256:
-            raise ValueError("Copilot archive SHA-256 mismatch")
+        if hashlib.file_digest(source, "sha256").hexdigest() != digest:
+            raise ValueError(f"{path.name} SHA-256 mismatch")
         source.seek(0)
         with tarfile.open(fileobj=source, mode="r|gz") as archive:
             for member in archive:
-                if member.name == MEMBER and member.isfile():
+                if member.name == name and member.isfile():
                     stream = archive.extractfile(member)
                     if stream is not None:
                         with gzip.GzipFile(fileobj=stream) as lines:
-                            return convert(json.loads(line) for line in lines)
-    raise ValueError("missing Copilot shard")
+                            yield from (json.loads(line) for line in lines)
+                            return
+    raise ValueError(f"missing Copilot shard {name}")
