@@ -2,14 +2,19 @@
 
 ## 21 December 2026
 
-Issue #20 corrects pre-spill device peaks in #18 under the unchanged
-[frozen protocol](docs/held-out-protocol.md) at a8a9637. The capacity-five
-regression failed at 9866cda with four tokens. The [replay evidence](docs/held-out.md)
-records 72 increases of 1 to 17 tokens and 106.172 process CPU seconds.
-All 243 rows matched on other deterministic fields. Independent occupancy
-and queue checks passed for those rows and all 27 June 7 rows. LRU still
-led p95 and goodput. Eight recomputation reversals remain.
+Issue #21 reproduced 23/31 passes on Windows x64 MSVC 19.44 Debug at
+7fa7290. Six tests exited 0xc0000409. Both CLI tests reached a 25-second
+scratch cutoff. Routing CRT assertions to stderr exposed the same span
+range assertion during replay. A three-element partial sort reproduced it
+independently when the midpoint came from a shorter view.
 
-Keep the verified Zig/Ninja build separate from the unresolved scratch
-MSVC failures. Run ./verify --fast before commits and ./verify --full
-before push. PR #19 awaits review. Runtime integration remains separate.
+Policy::rank now takes all three iterators from the candidate span.
+BurstTest.RanksOnlyTheRequestedVictims failed before the fix. On
+configs/demo-pressure.conf and examples/seed-1234.trace, all four fixed
+MSVC Debug simulator outputs matched the original Zig 0.13 Debug bytes.
+
+Keep the Ninja builds separate and use local GoogleTest 1.15.2 with
+FETCHCONTENT_FULLY_DISCONNECTED=ON. Run ./verify --fast before commits
+and ./verify --full before push. The [held-out evidence](docs/held-out.md)
+and [protocol](docs/held-out-protocol.md) remain unchanged. Runtime
+integration is separate.

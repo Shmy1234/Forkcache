@@ -73,6 +73,14 @@ TEST(LifecyclePolicyTest, TreatsOverdueResumesAsImmediateAndBreaksTiesByRefsThen
 }
 
 
+TEST(BurstTest, RanksOnlyTheRequestedVictims) {
+  std::vector<Candidate> candidates = {
+      {{0, 0}, 1, 30, 0}, {{0, 1}, 1, 10, 0}, {{0, 2}, 1, 20, 0}};
+  policy("lru")->rank(candidates, 2, kNow);
+  EXPECT_EQ(candidates[0].last_use, 10);
+  EXPECT_EQ(candidates[1].last_use, 20);
+}
+
 TEST(BurstTest, PreservesVictimOrderAcrossHostExhaustion) {
   const std::vector<Candidate> input = {
       {{1, 1}, 1, 1, 2000}, {{0, 0}, 1, 1, 2000}, {{2, 0}, 0, 3, kNever}};

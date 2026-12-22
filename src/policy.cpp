@@ -95,8 +95,8 @@ Eviction Policy::choose(std::span<const Candidate> candidates, const EvictionCon
 
 void Policy::rank(std::span<Candidate> candidates, std::size_t count, TimeUs now) const {
   const auto less = [&](const Candidate& a, const Candidate& b) { return precedes(a, b, now); };
-  const auto prefix = candidates.first(std::min(count, candidates.size()));
-  std::partial_sort(candidates.begin(), prefix.end(), candidates.end(), less);
+  const auto limit = static_cast<std::ptrdiff_t>(std::min(count, candidates.size()));
+  std::partial_sort(candidates.begin(), candidates.begin() + limit, candidates.end(), less);
 }
 
 Expected<std::unique_ptr<Policy>> make_policy(std::string_view name) {
