@@ -13,6 +13,30 @@ def test_conservative_excludes_only_previous_decode() -> None:
     assert replay(calls, config, Policy.LRU, Arm.CONSERVATIVE).hits == 2
 
 
+def test_decode_reaches_capacity_before_spill() -> None:
+    calls = [Call(0, 0, "m", 3, 0, 0), Call(1, 1, "m", 1, 2, 0)]
+    result = replay(calls, Config(5, 3, KV_BYTES), Policy.LRU, Arm.INCREMENTAL)
+    assert result.peak_device == 5
+    assert result.peak_host == 3
+    assert result.elapsed_us == 4163
+    assert result.p95_us == 4162
+
+
+@given(st.lists(st.tuples(st.integers(1, 5), st.integers(0, 5)), min_size=1, max_size=20))
+def test_incremental_peak_matches_token_occupancy(sizes: list[tuple[int, int]]) -> None:
+    calls = [Call(i, i, "m", prompt, output, 0) for i, (prompt, output) in enumerate(sizes)]
+    resident: list[int] = []
+    peak = 0
+    for prompt, output in sizes:
+        for active in range(prompt, prompt + output + 1):
+            while sum(resident) + active > 10:
+                resident.pop(0)
+            peak = max(peak, sum(resident) + active)
+        resident.append(prompt + output)
+    result = replay(calls, Config(10, 0, KV_BYTES), Policy.LRU, Arm.INCREMENTAL)
+    assert result.peak_device == peak
+
+
 def test_decode_spill_delays_queue() -> None:
     calls = [
         Call(0, 0, "m", 2, 0, 0),

@@ -76,13 +76,38 @@ decisions see elapsed compute and serialized writes. The host restore
 pin is released before growth. These arms vary one assumption at a time.
 No runtime integration, GPU timing or default policy change follows.
 
+## Peak correction in #20
+
+At 9866cda, a three-token resident plus a one-token prompt and two decode
+steps reported four tokens on a five-token device. The first step filled
+the device. The second spilled the resident and left three tokens. Decode
+occupancy only increases between spills, so recording capacity immediately
+before eviction and sampling at the end captures the exact maximum.
+
+Against 9866cda, 72 of 81 incremental device peaks rose by 1 to 17 tokens.
+All other deterministic fields across 243 rows matched, including host
+peaks, traffic, latency and paired differences. The 27 June 7 rows matched
+the development report. A separate local simulation used ordered resident
+and FIFO host maps, counted each incremental token, and checked both peaks,
+budgets, FCFS elapsed time and p95 on all 270 rows. The generated LRU test
+in tests/test_sensitivity.py compares against per-token resident sums.
+The queued regression includes a three-token write and finishes at 4,163 us
+with p95 of 4,162 us.
+
+The original clean full run (20261222T010341Z) and pre-edit fast baseline
+(20261222T013525Z) passed 107 Python and 31 native tests at 9866cda.
+Both used Git Bash, Windows CPython 3.11.9, CMake 4.5.1 and the existing
+Debug Ninja build (1.13.2.git.kitware.jobserver-pipe-1) with Zig 0.13.0
+in C++ mode. A separate scratch Ninja/MSVC build had native failures and
+a stall before this Python change. That environment remains unresolved.
+
 ## Replication and CPU cost
 
 Use the [June 7 setup and attribution](agent-replay.md) first. From the
 root with CPython 3.11 in Bash, keep all downloads under ignored artifacts.
 The runner checks the pinned Microsoft Azure CC BY 4.0 source files, all
 four archive digests and development parity. The report aggregates filtered
-metadata and simulated results. Both runs matched excluding process CPU.
+metadata and simulated results. Compare repeated runs excluding process CPU.
 
 ```sh
 set -e
@@ -119,7 +144,8 @@ python -m pytest -q tests/test_agent_*.py tests/test_held_*.py tests/test_sensit
 
 Measured Windows CPython 3.11.9 process CPU per replay including metrics,
 excluding parsing, validation and JSON output. The 81 frozen runs took
-12.000 s total (109 to 234 ms each), prompt-only 13.500 s (94 to 266 ms)
-and incremental 86.813 s (828 to 1,313 ms). Total 112.313 CPU seconds.
-One sample per cell, coarse timer resolution and host load limit precision.
+12.609 s total (63 to 297 ms each), prompt-only 11.984 s (94 to 234 ms)
+and incremental 81.578 s (656 to 1,609 ms). Total 106.172 CPU seconds,
+down 6.141 s from 112.313 s at 9866cda. One sample per cell, coarse timer
+resolution and host load preclude attributing this difference to the fix.
 Per-token iteration adds simulator overhead. Costs do not measure inference.

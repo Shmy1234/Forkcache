@@ -105,6 +105,7 @@ class Cache:
     def grow(self, size: int, occupied: int, now: int, steps: Iterable[None]) -> tuple[int, int]:
         for _ in steps:
             if occupied == self.config.device:
+                self.metrics.peak_device = occupied
                 now, occupied = self.reserve(size + 1, now, 0)
             else:
                 occupied += 1
