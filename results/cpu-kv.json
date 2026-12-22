@@ -1,0 +1,2138 @@
+{
+  "python": "3.11.9",
+  "torch": "2.8.0+cpu",
+  "transformers": "4.48.3",
+  "numpy": "2.2.6",
+  "weights_sha256": "a11ebf400bc722bc8bacc34cdd96e886efd444784c45592adb93eaaab90c4a10",
+  "order": "ABCABACBA",
+  "oracle_ids": [
+    [
+      50,
+      50,
+      110,
+      110
+    ],
+    [
+      51,
+      51,
+      51,
+      51
+    ],
+    [
+      52,
+      52,
+      126,
+      126
+    ],
+    [
+      53,
+      53,
+      53,
+      53
+    ],
+    [
+      54,
+      54,
+      54,
+      54
+    ],
+    [
+      55,
+      55,
+      55,
+      55
+    ],
+    [
+      56,
+      56,
+      56,
+      56
+    ],
+    [
+      57,
+      57,
+      57,
+      57
+    ],
+    [
+      58,
+      58,
+      58,
+      56
+    ]
+  ],
+  "summary": {
+    "none": {
+      "pass_ns": [
+        58918400,
+        58782700,
+        72616700,
+        90547300,
+        85103100,
+        73817800,
+        75019100,
+        72804400,
+        73673300
+      ],
+      "median_ns": 73673300,
+      "range_ns": [
+        58782700,
+        90547300
+      ],
+      "peak_bytes": 0,
+      "prefill": 297,
+      "reuse": 0,
+      "recompute": 192
+    },
+    "lru": {
+      "pass_ns": [
+        58574200,
+        55104200,
+        81005500,
+        77892400,
+        98745700,
+        79849800,
+        71363100,
+        79010000,
+        61517100
+      ],
+      "median_ns": 77892400,
+      "range_ns": [
+        55104200,
+        98745700
+      ],
+      "peak_bytes": 65536,
+      "prefill": 265,
+      "reuse": 32,
+      "recompute": 160
+    },
+    "lifecycle": {
+      "pass_ns": [
+        57979300,
+        55164700,
+        60407400,
+        89595700,
+        96231100,
+        76234100,
+        71922300,
+        70600400,
+        68346300
+      ],
+      "median_ns": 70600400,
+      "range_ns": [
+        55164700,
+        96231100
+      ],
+      "peak_bytes": 65536,
+      "prefill": 201,
+      "reuse": 96,
+      "recompute": 96
+    }
+  },
+  "passes": {
+    "none": [
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6427900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6455900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7003300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7091100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6656100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6500300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6158500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6150900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6474400
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7090600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6875100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6763900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 5640600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 5758800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6642200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6497300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6647700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6866500
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7439100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6791700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6339300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7960500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6893600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8295900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9119100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9761100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 10016400
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9866100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8099300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8218200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9170400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 11098900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9620900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 11283200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 11788200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 11402100
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8570200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9779900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9026800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 11534600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9546100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8426900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 10193700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9232200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8792700
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8540400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7408900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7403300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7808400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8943500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8437600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8509800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8437700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8328200
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 11457300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 12471500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7686100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7886800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7381800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7206600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7037400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7029100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6862500
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 10311600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 10639500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 10192100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 8009500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6986500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6420900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6793700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6870500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 6580100
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7813100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9279400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9799000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 9991300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7688500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7154600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7059900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7666100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "",
+          "bytes": 0,
+          "ns": 7221400
+        }
+      ]
+    ],
+    "lru": [
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 6544700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6880900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 6999500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 6730200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 6661800
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 4998600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 6739600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 6627000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 6391900
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 6582900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6411900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 6440700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 6519000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 6918900
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 4904900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 5656900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 5939800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 5729200
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 10764200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 9605900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 9633100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 9074100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8516700
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6603700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 8429600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 9232300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 9145900
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 9311800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 8530100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 8325300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 9721000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 10288700
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6335900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 8296500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 8812600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8270500
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 13834700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 11604200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 11855000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 10303000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 9999800
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 9349600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 10786100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 10412100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 10601200
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 9234800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 8828300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 8520800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 8656500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8380600
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 5427000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 9530600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 10790700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 10480500
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 7422600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7479900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 6800300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 7515400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 7577500
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6370300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 8995000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 7274600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 11927500
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 7993000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7771800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 7936400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 9148500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 9556800
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6913200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 9329100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 10181900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 10179300
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 7608200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7389400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 6760400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 7216300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 7566300
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 5462300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 6560500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 5308800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 7644900
+        }
+      ]
+    ],
+    "lifecycle": [
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 6427300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6565100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 6424900
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 4894800
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 7525500
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 5528500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 8286100
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 5379200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 6947900
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 5637600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6414600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 6015500
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 4643600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 7071700
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 5361600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 6886400
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 4966700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8167000
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 7077000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7874200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 7138100
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6157600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 7106100
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 5363100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 7051900
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 5421400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 7218000
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 9545000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 10349400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 9861700
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6890400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8632000
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 8309700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 13536000
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 9729700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 12741800
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 11671200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 13558100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 17867400
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 9668300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 10221700
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7797500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 9364400
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6805600
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 9276900
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 10028500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7778200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 9278200
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7390400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 9670800
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7715100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 8962800
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6708700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8701400
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 11181700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 8899100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 8601900
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6305100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8621200
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6558400
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 7629700
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 5939000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8186200
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 9124200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7956200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 8403600
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6201300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 7848000
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6005700
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 9414700
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6392300
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 9254400
+        }
+      ],
+      [
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 32768,
+          "ns": 7258500
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 7656100
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 0,
+          "victim": "B",
+          "bytes": 65536,
+          "ns": 7738000
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 5821000
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8175700
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6598900
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "A",
+          "bytes": 65536,
+          "ns": 9812500
+        },
+        {
+          "reuse": 32,
+          "prefill": 1,
+          "recompute": 0,
+          "victim": "",
+          "bytes": 65536,
+          "ns": 6635200
+        },
+        {
+          "reuse": 0,
+          "prefill": 33,
+          "recompute": 32,
+          "victim": "C",
+          "bytes": 65536,
+          "ns": 8650400
+        }
+      ]
+    ]
+  }
+}
